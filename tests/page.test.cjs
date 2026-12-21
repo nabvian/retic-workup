@@ -2,7 +2,9 @@
 // Checks: no errors, no network on load, presets, lab ranges drive the result, SI units, fingerprint, feedback payload.
 const fs = require('fs'); const path = require('path'); const crypto = require('crypto');
 const { JSDOM, VirtualConsole } = require('jsdom');
-const html = fs.readFileSync(path.join(__dirname, '../dist/index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '../dist/index.html'), 'utf8')
+  // The published page points at the live API; this test starts with no server and adds a fake one below.
+  .replace(/feedbackUrl: '[^']*'/, "feedbackUrl: ''").replace(/turnstileSiteKey: '[^']*'/, "turnstileSiteKey: ''");
 const HASH = fs.readFileSync(path.join(__dirname, '../dist/BUILD_HASH'), 'utf8').trim();
 
 (async () => {
