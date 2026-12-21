@@ -1,0 +1,40 @@
+name = "retic-workup"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# Only the admin page (public/admin.html) is served here. The calculator is published on GitHub Pages from ../dist.
+# Only /api/* runs the Worker code.
+[assets]
+directory = "./public"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "retic-workup"
+database_id = "REPLACE_WITH_YOUR_D1_ID"      # printed by: npx wrangler d1 create retic-workup
+
+# Re-signs the registry daily so a stale (replayed) copy expires on its own.
+[triggers]
+crons = ["0 3 * * *"]
+
+[vars]
+ENVIRONMENT = "production"
+MAIL_FROM = "Retic Workup <signoff@YOUR-DOMAIN>"       # a sender your email provider has verified
+ACCESS_TEAM_DOMAIN = "YOURTEAM.cloudflareaccess.com"        # Zero Trust > Settings > team domain
+ACCESS_AUD = "REPLACE_WITH_ACCESS_APPLICATION_AUD_TAG"      # Access application > Overview > Audience (AUD) tag
+ADMIN_EMAILS = "you@yourdomain.com"                          # comma-separated allow-list of approvers
+ALLOWED_ORIGINS = "https://nabvian.github.io"                # GitHub Pages origin (no repo path)
+PUBLIC_API_URL = "https://retic-workup.YOURSUBDOMAIN.workers.dev"   # used in identity-confirmation links
+CURRENT_BUILD_HASH = ""                                      # contents of ../dist/BUILD_HASH (sign-offs for other builds are rejected; feedback is marked current/not current)
+FEEDBACK_TURNSTILE = "on"                                    # "off" only for local testing
+PUBLIC_KEY_JWK = ""                                          # public JWK JSON printed by scripts/gen-keys.mjs
+REQUIRE_INSTITUTIONAL_EMAIL = "false"                        # "true" refuses gmail/yahoo/etc. at submission
+ANCHOR_URL = "https://raw.githubusercontent.com/nabvian/retic-workup/audit-anchors/anchors/audit-anchors.jsonl"  # anchors committed daily by GitHub Actions
+# Register lookup links, keyed by canonical council code. Add others only with URLs you have verified.
+COUNCIL_LOOKUPS = '{"IN-NMC":"https://www.nmc.org.in/information-desk/indian-medical-register/","UK-GMC":"https://www.gmc-uk.org/api/gmc/print/registrant?no={reg}"}'
+
+# Secrets (never put these in this file or in GitHub):
+#   npx wrangler secret put SIGNING_KEY_JWK     (private key JSON from scripts/gen-keys.mjs)
+#   npx wrangler secret put TURNSTILE_SECRET
+#   npx wrangler secret put RESEND_API_KEY
+#   npx wrangler secret put IP_SALT             (any long random string)

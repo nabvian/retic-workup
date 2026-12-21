@@ -1,0 +1,13 @@
+{
+  "name": "retic-workup-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node tests/signoff.test.mjs && node tests/feedback.test.mjs"
+  },
+  "devDependencies": { "wrangler": "^4" }
+}
