@@ -1,0 +1,694 @@
+{
+  "schema": "retic-workup-test-vectors/1",
+  "engineVersion": "1.0.0",
+  "thresholdsVersion": "1.0.0",
+  "units": "Conventional: Hb g/dL, Hct %, MCV fL, retic %, RBC x10^6/uL, Ret-He pg, IRF %, RDW-CV %, WBC and platelets x10^9/L",
+  "howToUse": "Feed input and options to RetEngine.evaluate (or your own port) and compare with expected. rpi is rounded to 2 decimals, arc to 1.",
+  "vectors": [
+    {
+      "id": "preset-ida",
+      "note": "Example preset (adult female), no lab ranges entered",
+      "input": {
+        "group": "female",
+        "hb": 8.8,
+        "hct": 26,
+        "mcv": 72,
+        "retic": 2.2,
+        "rbc": 4.1,
+        "rethe": 20.5,
+        "irf": 10.5
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "nonregen_iron_restricted",
+        "severity": "moderate",
+        "rpi": "0.65",
+        "arc": "90.2",
+        "pitfalls": [
+          "ferritin_acute_phase",
+          "thal_trait",
+          "transfusion_sepsis"
+        ]
+      }
+    },
+    {
+      "id": "preset-thal",
+      "note": "Example preset (adult female), no lab ranges entered",
+      "input": {
+        "group": "female",
+        "hb": 10.4,
+        "hct": 32,
+        "mcv": 64,
+        "retic": 2.8,
+        "rbc": 5.65,
+        "rethe": 21,
+        "irf": 12
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "nonregen_thal_suspect",
+        "severity": "moderate",
+        "rpi": "1.21",
+        "arc": "158.2",
+        "pitfalls": [
+          "ferritin_acute_phase",
+          "thal_trait",
+          "transfusion_sepsis"
+        ]
+      }
+    },
+    {
+      "id": "preset-basic_lab",
+      "note": "Example preset (adult female), no lab ranges entered",
+      "input": {
+        "group": "female",
+        "hb": 8.5,
+        "hct": 25,
+        "mcv": 71,
+        "retic": 1.8,
+        "rbc": 3.9
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "nonregen_iron_restricted",
+        "severity": "moderate",
+        "rpi": "0.50",
+        "arc": "70.2",
+        "pitfalls": [
+          "ferritin_acute_phase",
+          "thal_trait",
+          "transfusion_sepsis"
+        ]
+      }
+    },
+    {
+      "id": "preset-aiha",
+      "note": "Example preset (adult female), no lab ranges entered",
+      "input": {
+        "group": "female",
+        "hb": 7.8,
+        "hct": 24,
+        "mcv": 108,
+        "retic": 18.5,
+        "rbc": 2.3,
+        "rethe": 33,
+        "irf": 34
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "regenerative_rpi",
+        "severity": "severe",
+        "rpi": "4.81",
+        "arc": "425.5",
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "preset-post_tx",
+      "note": "Example preset (adult female), no lab ranges entered",
+      "input": {
+        "group": "female",
+        "hb": 8.9,
+        "hct": 27,
+        "mcv": 76,
+        "retic": 4.2,
+        "rbc": 3.8,
+        "rethe": 30.5,
+        "irf": 28.5
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "early_regenerative_surge",
+        "severity": "moderate",
+        "rpi": "1.33",
+        "arc": "159.6",
+        "pitfalls": [
+          "ferritin_acute_phase",
+          "thal_trait",
+          "transfusion_sepsis",
+          "early_treatment"
+        ]
+      }
+    },
+    {
+      "id": "preset-sepsis",
+      "note": "Example preset (adult female), no lab ranges entered",
+      "input": {
+        "group": "female",
+        "hb": 9.6,
+        "hct": 29,
+        "mcv": 88,
+        "retic": 1.9,
+        "rbc": 3.3,
+        "rethe": 24,
+        "irf": 13.5
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "nonregen_iron_restricted",
+        "severity": "moderate",
+        "rpi": "0.68",
+        "arc": "62.7",
+        "pitfalls": [
+          "ferritin_acute_phase",
+          "mixed_b12_iron",
+          "transfusion_sepsis"
+        ]
+      }
+    },
+    {
+      "id": "preset-mds",
+      "note": "Example preset (adult female), no lab ranges entered",
+      "input": {
+        "group": "female",
+        "hb": 8.2,
+        "hct": 25,
+        "mcv": 104,
+        "retic": 1.6,
+        "rbc": 2.4,
+        "rethe": 31.5,
+        "irf": 24.5
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "ineffective_erythropoiesis",
+        "severity": "moderate",
+        "rpi": "0.44",
+        "arc": "38.4",
+        "pitfalls": [
+          "transfusion_sepsis",
+          "early_treatment"
+        ]
+      }
+    },
+    {
+      "id": "preset-critical_hct",
+      "note": "Example preset (adult female), no lab ranges entered",
+      "input": {
+        "group": "female",
+        "hb": 4.1,
+        "hct": 12,
+        "mcv": 68,
+        "retic": 1.5,
+        "rbc": 1.85,
+        "rethe": 18.5,
+        "irf": 14
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "nonregen_iron_restricted",
+        "severity": "critical",
+        "rpi": "0.16",
+        "arc": "27.8",
+        "pitfalls": [
+          "ferritin_acute_phase",
+          "thal_trait",
+          "transfusion_sepsis"
+        ]
+      }
+    },
+    {
+      "id": "preset-cold_agglutinin",
+      "note": "Example preset (adult female), no lab ranges entered",
+      "input": {
+        "group": "female",
+        "hb": 9.5,
+        "hct": 19,
+        "mcv": 118,
+        "retic": 6.5,
+        "rbc": 1.6,
+        "rethe": 32,
+        "irf": 22
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "withheld_preanalytical",
+        "severity": "moderate",
+        "rpi": "1.19",
+        "arc": "104.0",
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "aplasia-pure-red-cell",
+      "note": "ARC < 20 with normal WBC and platelets",
+      "input": {
+        "group": "male",
+        "hb": 7,
+        "hct": 21,
+        "mcv": 92,
+        "retic": 0.3,
+        "rbc": 2.3,
+        "irf": 1.5,
+        "wbc": 6.2,
+        "plt": 230
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "severe_reticulocytopenia",
+        "severity": "severe",
+        "rpi": "0.06",
+        "arc": "6.9",
+        "pitfalls": [
+          "mixed_b12_iron",
+          "transfusion_sepsis"
+        ]
+      }
+    },
+    {
+      "id": "aplasia-pancytopenia",
+      "note": "ARC < 20 with low WBC and platelets",
+      "input": {
+        "group": "male",
+        "hb": 6.8,
+        "hct": 20.5,
+        "mcv": 101,
+        "retic": 0.2,
+        "rbc": 2,
+        "wbc": 1.9,
+        "plt": 18
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "severe_reticulocytopenia",
+        "severity": "severe",
+        "rpi": "0.04",
+        "arc": "4.0",
+        "pitfalls": [
+          "transfusion_sepsis"
+        ]
+      }
+    },
+    {
+      "id": "regen-by-arc",
+      "note": "Regenerative by ARC rule (RPI 2.0-2.49)",
+      "input": {
+        "group": "male",
+        "hb": 10.5,
+        "hct": 32,
+        "mcv": 95,
+        "retic": 5,
+        "rbc": 3.4
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "regenerative_arc",
+        "severity": "moderate",
+        "rpi": "2.15",
+        "arc": "170.0",
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "non-anemic-reticulocytosis",
+      "note": "Hb in range, ARC above upper limit",
+      "input": {
+        "group": "male",
+        "hb": 14.2,
+        "hct": 42,
+        "mcv": 90,
+        "retic": 3.5,
+        "rbc": 4.7
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "nonanemic_reticulocytosis",
+        "severity": "none",
+        "rpi": "2.84",
+        "arc": "164.5",
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "non-anemic-thal-trait",
+      "note": "Hb in range, microcytic, Mentzer < 13",
+      "input": {
+        "group": "male",
+        "hb": 13.4,
+        "hct": 42,
+        "mcv": 63,
+        "retic": 1.4,
+        "rbc": 6.6,
+        "rdw": 13.8
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "nonanemic_thal_suspect",
+        "severity": "none",
+        "rpi": "1.14",
+        "arc": "92.4",
+        "pitfalls": [
+          "ferritin_acute_phase",
+          "thal_trait"
+        ]
+      }
+    },
+    {
+      "id": "non-anemic-steady",
+      "note": "Normal values",
+      "input": {
+        "group": "female",
+        "hb": 13.2,
+        "hct": 40,
+        "mcv": 89,
+        "retic": 1.1,
+        "rbc": 4.5,
+        "rethe": 32
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "nonanemic_steady_state",
+        "severity": "none",
+        "rpi": "0.78",
+        "arc": "49.5",
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "low-hct-verify",
+      "note": "Hb at cutoff, Hct below range",
+      "input": {
+        "group": "female",
+        "hb": 12.1,
+        "hct": 35,
+        "mcv": 88,
+        "retic": 1
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "nonregen_normocytic",
+        "severity": "low_hct_verify",
+        "rpi": "0.52",
+        "arc": "39.8",
+        "pitfalls": [
+          "mixed_b12_iron",
+          "transfusion_sepsis"
+        ]
+      }
+    },
+    {
+      "id": "pregnancy-2nd-moderate",
+      "note": "WHO 2024 group-specific severity",
+      "input": {
+        "group": "preg2",
+        "hb": 9,
+        "hct": 27.5,
+        "mcv": 84,
+        "retic": 1.2
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "nonregen_normocytic",
+        "severity": "moderate",
+        "rpi": "0.39",
+        "arc": "39.3",
+        "pitfalls": [
+          "mixed_b12_iron",
+          "transfusion_sepsis"
+        ]
+      }
+    },
+    {
+      "id": "child-6-23m-severe",
+      "note": "WHO 2024 group-specific severity",
+      "input": {
+        "group": "peds623",
+        "hb": 6.5,
+        "hct": 20.5,
+        "mcv": 70,
+        "retic": 1
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "nonregen_iron_restricted",
+        "severity": "severe",
+        "rpi": "0.20",
+        "arc": "29.3",
+        "pitfalls": [
+          "ferritin_acute_phase",
+          "thal_trait",
+          "transfusion_sepsis"
+        ]
+      }
+    },
+    {
+      "id": "infant-unsupported",
+      "note": "No WHO cutoff under 6 months",
+      "input": {
+        "group": "infant",
+        "hb": 10,
+        "hct": 30,
+        "mcv": 95,
+        "retic": 2
+      },
+      "expected": {
+        "status": "unsupported_group",
+        "pattern": "withheld_unsupported_group"
+      }
+    },
+    {
+      "id": "missing-core",
+      "note": "Retic not entered",
+      "input": {
+        "group": "male",
+        "hb": 10,
+        "hct": 30,
+        "mcv": 90
+      },
+      "expected": {
+        "status": "missing_core"
+      }
+    },
+    {
+      "id": "lab-hb-lower-than-who",
+      "note": "Lab lower limit 11.6 vs WHO 12.0, Hb 11.8",
+      "input": {
+        "group": "female",
+        "hb": 11.8,
+        "hct": 35.5,
+        "mcv": 88,
+        "retic": 1.2,
+        "rbc": 4
+      },
+      "options": {
+        "labRanges": {
+          "hb": [
+            11.6,
+            15
+          ],
+          "hct": [
+            35.5,
+            44.9
+          ],
+          "mcv": [
+            78.2,
+            97.9
+          ],
+          "rbc": [
+            3.92,
+            5.13
+          ]
+        }
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "nonanemic_steady_state",
+        "severity": "none",
+        "rpi": "0.64",
+        "arc": "48.0",
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "lab-hb-higher-than-who",
+      "note": "Lab lower limit 12.2 vs WHO 12.0, Hb 12.1",
+      "input": {
+        "group": "female",
+        "hb": 12.1,
+        "hct": 37,
+        "mcv": 88,
+        "retic": 1.2
+      },
+      "options": {
+        "labRanges": {
+          "hb": [
+            12.2,
+            15.5
+          ],
+          "hct": [
+            36,
+            46
+          ]
+        }
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "nonregen_normocytic",
+        "severity": "below_lab_only",
+        "rpi": "0.70",
+        "arc": "50.5",
+        "pitfalls": [
+          "mixed_b12_iron",
+          "transfusion_sepsis"
+        ]
+      }
+    },
+    {
+      "id": "lab-rethe-cutoff",
+      "note": "Ret-He 29 with lab lower limit 30",
+      "input": {
+        "group": "female",
+        "hb": 9.5,
+        "hct": 29,
+        "mcv": 81,
+        "retic": 1,
+        "rethe": 29
+      },
+      "options": {
+        "labRanges": {
+          "rethe": [
+            30,
+            37
+          ]
+        }
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "nonregen_iron_restricted",
+        "severity": "moderate",
+        "rpi": "0.36",
+        "arc": "35.8",
+        "pitfalls": [
+          "ferritin_acute_phase",
+          "mixed_b12_iron",
+          "transfusion_sepsis"
+        ]
+      }
+    },
+    {
+      "id": "lab-mcv-cutoff",
+      "note": "MCV 81 with lab lower limit 83",
+      "input": {
+        "group": "female",
+        "hb": 9.5,
+        "hct": 29,
+        "mcv": 81,
+        "retic": 1
+      },
+      "options": {
+        "labRanges": {
+          "mcv": [
+            83,
+            101
+          ]
+        }
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "nonregen_iron_restricted",
+        "severity": "moderate",
+        "rpi": "0.36",
+        "arc": "35.8",
+        "pitfalls": [
+          "ferritin_acute_phase",
+          "thal_trait",
+          "transfusion_sepsis"
+        ]
+      }
+    },
+    {
+      "id": "lab-pediatric-wbc",
+      "note": "Child, WBC 4.5 with lab lower limit 5.0",
+      "input": {
+        "group": "child",
+        "hb": 9,
+        "hct": 27,
+        "mcv": 80,
+        "retic": 0.2,
+        "rbc": 3.4,
+        "wbc": 4.5,
+        "plt": 140
+      },
+      "options": {
+        "labRanges": {
+          "wbc": [
+            5,
+            14.5
+          ],
+          "plt": [
+            150,
+            450
+          ]
+        }
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "severe_reticulocytopenia",
+        "severity": "moderate",
+        "rpi": "0.06",
+        "arc": "6.8",
+        "pitfalls": [
+          "mixed_b12_iron",
+          "transfusion_sepsis"
+        ]
+      }
+    },
+    {
+      "id": "who-definition-option",
+      "note": "anemiaDefinition = who2024 overrides lab limit",
+      "input": {
+        "group": "female",
+        "hb": 11.8,
+        "hct": 35.5,
+        "mcv": 88,
+        "retic": 1.2
+      },
+      "options": {
+        "anemiaDefinition": "who2024",
+        "labRanges": {
+          "hb": [
+            11.6,
+            15
+          ]
+        }
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "nonregen_normocytic",
+        "severity": "mild",
+        "rpi": "0.64",
+        "arc": "48.4",
+        "pitfalls": [
+          "mixed_b12_iron",
+          "transfusion_sepsis"
+        ]
+      }
+    },
+    {
+      "id": "crc-group-adjusted",
+      "note": "CRC uses the group normal Hct (42% for adult female)",
+      "input": {
+        "group": "female",
+        "hb": 8.8,
+        "hct": 26,
+        "mcv": 72,
+        "retic": 2.2
+      },
+      "options": {
+        "crcMode": "groupAdjusted"
+      },
+      "expected": {
+        "status": "ok",
+        "pattern": "nonregen_iron_restricted",
+        "severity": "moderate",
+        "rpi": "0.70",
+        "arc": "79.4",
+        "pitfalls": [
+          "ferritin_acute_phase",
+          "thal_trait",
+          "transfusion_sepsis"
+        ]
+      }
+    }
+  ]
+}
