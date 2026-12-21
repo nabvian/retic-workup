@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clinical sign-offs — Reticulocyte &amp; Anemia Workup v__VERSION__</title>
+  <style>/*__STYLES__*/
+  /* sign-off page classes */
+  .card-header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .card-title{margin:0;color:var(--navy);font-size:20px}.card-subtitle{margin:4px 0 0;color:var(--muted);font-size:13px}
+  .pattern-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+  .badge-amber{background:var(--amber-bg);color:var(--amber)}.badge-sky{background:var(--sky-bg);color:var(--sky)}
+  .badge-emerald{background:var(--ok-bg);color:var(--ok)}.badge-rose{background:var(--rose-bg);color:var(--rose)}
+  .stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0}
+  .stat{border:1px solid var(--line);border-radius:8px;padding:10px}.stat .v{font-family:var(--mono);font-size:22px;color:var(--navy)}.stat .l{font-size:12px;color:var(--muted)}
+  .progress{height:6px;background:var(--line-2);border-radius:99px;overflow:hidden;margin:6px 0 10px}.progress div{height:100%;background:var(--teal)}
+  details.panel{margin-top:10px}details.panel>summary{font-size:14px}.panel-body{padding:0 16px 14px}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .btn-primary,.btn-secondary,.btn-ghost{border:1px solid var(--line);border-radius:6px;padding:6px 12px;font-weight:700;cursor:pointer;background:#fff;color:var(--navy)}
+  .btn-primary{background:var(--navy);color:#fff}.btn-ghost{border-color:transparent;color:var(--teal)}
+  .select-input{border:1px solid var(--line);border-radius:6px;padding:6px 9px;background:#fff;width:100%}
+  .input-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:800px){.input-grid-3,.stat-grid{grid-template-columns:1fr 1fr}}
+  .control-field{display:flex;flex-direction:column;gap:4px}.lab-label{font-weight:700;font-size:12.5px;color:var(--navy)}
+  .check-row{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;margin-top:10px}
+  .ref-table{width:100%;border-collapse:collapse;font-size:12.5px}.ref-table th,.ref-table td{text-align:left;padding:6px;border-bottom:1px solid var(--line-2)}
+  .cite-link{color:var(--teal);font-weight:700}
+  </style>
+  <!-- Registry settings. Editing this block changes nothing in the calculation. -->
+
+  <script id="registry-config">
+    (function () {
+      var API_BASE = '';
+      window.REGISTRY_CONFIG = {
+        url: API_BASE + '/api/registry',
+        submitUrl: API_BASE + '/api/submit',
+        verifyUrl: API_BASE + '/api/verify-email',
+        resendUrl: API_BASE + '/api/resend-code',
+        publicKeyJwk: null,
+        turnstileSiteKey: '',
+        submitEmail: '',
+        anchorsUrl: ''   // optional: https://github.com/YOURNAME/YOURREPO/commits/main/anchors (shown to readers)
+      };
+    })();
+  </script>
+
+</head>
+<body>
+<main style="max-width:1100px;margin:20px auto;padding:0 16px">
+    <section id="governance-drawer" class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Clinical review registry</h2>
+          <p class="card-subtitle">Only sign-offs published in the signed registry and registration-checked by the maintainer are counted. Names typed into this page are never counted.</p>
+        </div>
+        <a class="btn" href="index.html">Back to the calculator</a>
+      </div>
+
+      <div class="pattern-meta" style="justify-content:flex-start">
+        <span class="badge badge-amber" id="registry-status-badge">Registry: not configured</span>
+        <span class="small muted" id="registry-status-detail"></span>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat"><div class="v" id="stat-current">0</div><div class="l">Approvals on this build</div></div>
+        <div class="stat"><div class="v" id="stat-earlier">0</div><div class="l">Reviewers of earlier builds only</div></div>
+        <div class="stat"><div class="v" id="stat-objections">0</div><div class="l">“Not approved” on this build</div></div>
+        <div class="stat"><div class="v" id="stat-goal">0%</div><div class="l">Of 1,000-reviewer goal</div></div>
+      </div>
+      <div class="progress"><div id="stat-goal-bar" style="width:0%"></div></div>
+      <div id="registry-transparency" class="small muted" style="margin:0 0 10px; line-height:1.6"></div>
+      <p class="fingerprint">Build v__VERSION__ · SHA-256 fingerprint of the calculation engine and thresholds: <span id="ruleset-hash-short">computing…</span></p>
+      <p class="small muted" style="margin:0 0 6px">A sign-off applies to one fingerprint. Any change to the engine or ranges produces a new fingerprint and starts a new count.</p>
+
+      <details class="panel">
+        <summary>Registered reviewers <span id="reviewer-list-count" class="muted" style="font-weight:400"></span></summary>
+        <div class="panel-body">
+          <div class="btn-row" style="margin-top:0">
+            <input id="reviewer-search" type="search" class="select-input" style="max-width:320px" placeholder="Search name, council, reg. no., institution, country" oninput="onReviewerSearch()" />
+            <button type="button" class="btn-secondary" onclick="reviewerPage(-1)">Previous</button>
+            <button type="button" class="btn-secondary" onclick="reviewerPage(1)">Next</button>
+            <span id="reviewer-page-label" class="small muted"></span>
+          </div>
+          <div style="overflow-x:auto; margin-top:10px">
+            <table class="ref-table">
+              <thead><tr><th>Reviewer</th><th>Council / reg. no.</th><th>Institution</th><th>Country</th><th>Date</th><th>Verdict</th><th>Build</th></tr></thead>
+              <tbody id="reviewer-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel">
+        <summary>I am a physician — submit a review of this build</summary>
+        <div class="panel-body">
+          <p class="small muted" style="margin:0 0 12px">This creates a sign-off record tied to this build’s fingerprint. Before it is published, the maintainer checks your registration with the issuing council <strong>and</strong> confirms it was you through a separate channel: an email to the address listed by your hospital or university, or a call to a published number. Do not enter any patient information.</p>
+          <div class="input-grid-3">
+            <div class="control-field"><label for="sub-name" class="lab-label">Full name</label><input id="sub-name" type="text" class="select-input" autocomplete="off" /></div>
+            <div class="control-field"><label for="sub-degree" class="lab-label">Qualifications / specialty</label><input id="sub-degree" type="text" class="select-input" placeholder="e.g., MD, DM (Clinical Hematology)" autocomplete="off" /></div>
+            <div class="control-field"><label for="sub-council" class="lab-label">Licensing body</label><input id="sub-council" type="text" class="select-input" placeholder="Full name, e.g. National Medical Commission, Maharashtra Medical Council, General Medical Council" autocomplete="off" /></div>
+            <div class="control-field"><label for="sub-reg" class="lab-label">Registration number</label><input id="sub-reg" type="text" class="select-input" autocomplete="off" /></div>
+            <div class="control-field"><label for="sub-inst" class="lab-label">Institution</label><input id="sub-inst" type="text" class="select-input" autocomplete="off" /></div>
+            <div class="control-field"><label for="sub-country" class="lab-label">Country</label><input id="sub-country" type="text" class="select-input" autocomplete="off" /></div>
+            <div class="control-field"><label for="sub-verdict" class="lab-label">Verdict on this build</label>
+              <select id="sub-verdict" class="select-input">
+                <option value="">Select…</option>
+                <option value="approve">Approve</option>
+                <option value="approve_with_comments">Approve with comments</option>
+                <option value="not_approved">Do not approve</option>
+              </select>
+            </div>
+            <div class="control-field"><label for="sub-email" class="lab-label">Contact email</label><input id="sub-email" type="email" class="select-input" autocomplete="off" /></div>
+            <div class="control-field"><label for="sub-comments" class="lab-label">Comments (ranges, thresholds, logic)</label><input id="sub-comments" type="text" class="select-input" autocomplete="off" /></div>
+          </div>
+          <label class="check-row"><input id="sub-confirm" type="checkbox" /><span>I reviewed the reference ranges, thresholds and logic of this build, and the details above are accurate.</span></label>
+          <label id="sub-consent-wrap" class="check-row hidden" style="margin-top:4px"><input id="sub-consent" type="checkbox" /><span>I agree that my name, qualifications, licensing body, registration number, institution, country, verdict and review date will be shown publicly. My email stays private.</span></label>
+          <div id="ts-box" style="margin:8px 0"></div>
+          <div id="sub-otp-wrap" class="btn-row hidden">
+            <input id="sub-otp" type="text" inputmode="numeric" maxlength="6" class="select-input" style="max-width:160px" placeholder="6-digit code" />
+            <button type="button" class="btn-secondary" onclick="confirmEmailCode()">Confirm email</button>
+            <button type="button" class="btn-ghost" onclick="resendEmailCode()">Resend code</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-submit-review" class="btn-primary hidden" onclick="submitReview()">Submit for verification</button>
+            <button type="button" id="btn-prepare-record" class="btn-secondary" onclick="generateSignoffRecord()">Prepare sign-off record</button>
+            <button type="button" class="btn-ghost" onclick="copySignoffRecord()">Copy record</button>
+            <a id="sub-mailto" class="cite-link hidden" href="#">Email to maintainer</a>
+            <span id="sub-msg" class="small muted"></span>
+          </div>
+          <textarea id="sub-output" readonly rows="7" class="select-input" style="width:100%; margin-top:10px; font-family:var(--font-mono); font-size:11.5px" placeholder="Your sign-off record will appear here."></textarea>
+        </div>
+      </details>
+
+    </section>
+
+  <p class="small muted">Sign-offs are tied to one build fingerprint: the SHA-256 of the calculator's engine script (thresholds + engine). This page was built with that fingerprint; the calculator shows the same value under Methods &amp; sources.</p>
+</main>
+<script id="signoff-script">
+
+    const TOOL_VERSION = '__VERSION__';
+    const BUILD_HASH = '__BUILD_HASH__';
+    const REGISTRY_GOAL = 1000;
+    const REVIEWER_PAGE_SIZE = 25;
+    const registry = { status: 'not_configured', keyId: null, revokedCount: 0, reviews: [], fetchedAt: null, hash: null, hashFull: null, page: 0, query: '' };
+
+    function registryConfig() {
+      const c = window.REGISTRY_CONFIG || {};
+      const str = k => (typeof c[k] === 'string' ? c[k].trim() : '');
+      return {
+        url: str('url'), submitUrl: str('submitUrl'), verifyUrl: str('verifyUrl'), resendUrl: str('resendUrl'),
+        turnstileSiteKey: str('turnstileSiteKey'), submitEmail: str('submitEmail'),
+        publicKeyJwk: (c.publicKeyJwk && typeof c.publicKeyJwk === 'object') ? c.publicKeyJwk : null
+      };
+    }
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64); const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    // Returns the parsed registry payload only if the ECDSA P-256 signature is valid for the pinned key.
+    async function verifySignedRegistry(envelope, jwk) {
+      if (!envelope || typeof envelope.payload !== 'string' || typeof envelope.signature !== 'string') return { ok: false, reason: 'bad_signature' };
+      let key;
+      try {
+        key = await crypto.subtle.importKey('jwk', { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y, ext: true },
+          { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+        const valid = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, b64ToBytes(envelope.signature), new TextEncoder().encode(envelope.payload));
+        if (!valid) return { ok: false, reason: 'bad_signature' };
+      } catch (e) { return { ok: false, reason: 'bad_signature' }; }
+      let data;
+      try { data = JSON.parse(envelope.payload); } catch (e) { return { ok: false, reason: 'bad_signature' }; }
+      if (data.schema !== 'reticulocyte-cds-registry/2') return { ok: false, reason: 'bad_signature' };
+      if (!data.validUntil || Date.now() > new Date(data.validUntil).getTime()) return { ok: false, reason: 'stale', data };
+      const fp = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${jwk.x}.${jwk.y}`));
+      const keyId = Array.from(new Uint8Array(fp)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 12);
+      return { ok: true, data, keyId };
+    }
+
+    async function computeBuildFingerprint() {
+      return /^[0-9a-f]{64}$/.test(BUILD_HASH) ? BUILD_HASH : null;
+    }
+
+    function cleanStr(v, max) {
+      return (typeof v === 'string' ? v : '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max || 160);
+    }
+
+    function sanitizeReviews(raw) {
+      if (!raw || !Array.isArray(raw.reviews)) return [];
+      const seen = new Set();
+      const out = [];
+      raw.reviews.forEach(r => {
+        if (!r || typeof r !== 'object') return;
+        const rec = {
+          name: cleanStr(r.name, 120),
+          degree: cleanStr(r.degree, 120),
+          council: cleanStr(r.council, 80),
+          regNo: cleanStr(r.regNo, 60),
+          institution: cleanStr(r.institution, 160),
+          country: cleanStr(r.country, 60),
+          date: cleanStr(r.date, 10),
+          verdict: ['approve', 'approve_with_comments', 'not_approved'].includes(r.verdict) ? r.verdict : 'unknown',
+          status: r.status === 'registration_checked' ? 'registration_checked' : 'unverified',
+          rulesetHash: cleanStr(r.rulesetHash, 64).toLowerCase()
+        };
+        if (!rec.name || !rec.council || !rec.regNo) return;
+        const key = `${rec.council}|${rec.regNo}|${rec.rulesetHash}`.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push(rec);
+      });
+      return out;
+    }
+
+    function registryCounts() {
+      const checked = registry.reviews.filter(r => r.status === 'registration_checked');
+      const onBuild = r => Boolean(registry.hashFull) && r.rulesetHash === registry.hashFull;
+      const cur = checked.filter(onBuild);
+      const idKey = r => `${r.council}|${r.regNo}`.toLowerCase();
+      const curIds = new Set(cur.map(idKey));
+      const earlierIds = new Set(checked.filter(r => !onBuild(r)).map(idKey).filter(k => !curIds.has(k)));
+      return {
+        approvedCur: cur.filter(r => r.verdict === 'approve' || r.verdict === 'approve_with_comments').length,
+        objCur: cur.filter(r => r.verdict === 'not_approved').length,
+        earlier: earlierIds.size,
+        checkedTotal: checked.length
+      };
+    }
+
+    async function loadRegistry() {
+      registry.hashFull = await computeBuildFingerprint();
+      registry.hash = registry.hashFull ? registry.hashFull.slice(0, 12) : null;
+      const cfg = registryConfig();
+      registry.reviews = [];
+      registry.keyId = null;
+      if (!cfg.url) {
+        registry.status = 'not_configured';
+      } else if (!cfg.publicKeyJwk) {
+        registry.status = 'unsigned';
+      } else if (!navigator.onLine) {
+        registry.status = 'offline';
+      } else {
+        registry.status = 'loading';
+        renderRegistry();
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 8000);
+          const resp = await fetch(cfg.url, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const envelope = await resp.json();
+          const res = await verifySignedRegistry(envelope, cfg.publicKeyJwk);
+          if (!res.ok) {
+            registry.status = res.reason;        // bad_signature or stale: nothing is counted
+          } else {
+            registry.reviews = sanitizeReviews(res.data);
+            registry.revokedCount = Number(res.data.revokedCount) || 0;
+            registry.keyId = res.keyId;
+            registry.fetchedAt = new Date();
+            registry.status = 'online';
+          }
+        } catch (e) {
+          registry.status = 'unreachable';
+        }
+      }
+      renderRegistry();
+    }
+
+    function renderRegistry() {
+      const c = registryCounts();
+      const badge = document.getElementById('registry-status-badge');
+      const detail = document.getElementById('registry-status-detail');
+      const statusMap = {
+        not_configured: ['badge badge-amber', 'Registry: not configured', 'No registry URL is set in this build, so no sign-offs can be shown. Reviews appear here only after they are published to the registry.'],
+        loading:        ['badge badge-sky',   'Registry: connecting…', 'Fetching the published sign-off list.'],
+        online:         ['badge badge-emerald', 'Registry: online • signature verified', `Signature verified (key ${registry.keyId}). Last checked ${registry.fetchedAt ? registry.fetchedAt.toLocaleString() : ''}. ${c.checkedTotal} registration-checked entr${c.checkedTotal === 1 ? 'y' : 'ies'}; ${registry.revokedCount || 0} revoked.`],
+        unsigned:       ['badge badge-amber', 'Registry: no public key set', 'This build has no signing key configured, so registry data cannot be trusted and nothing is counted.'],
+        bad_signature:  ['badge badge-rose',  'Registry signature INVALID', 'The registry did not pass its signature check, so nothing is counted. It may have been altered or the key may not match.'],
+        stale:          ['badge badge-amber', 'Registry expired', 'The signed registry is past its validity date, so nothing is counted until a fresh signed copy is published.'],
+        offline:        ['badge badge-amber', 'Registry: offline', 'No connection, so sign-off counts cannot be refreshed. The calculator itself still works.'],
+        unreachable:    ['badge badge-rose',  'Registry: unreachable', 'The registry could not be loaded, so no sign-off count is shown. The calculator itself still works.']
+      };
+      const st = statusMap[registry.status] || statusMap.not_configured;
+      badge.className = st[0];
+      badge.textContent = st[1];
+      detail.textContent = st[2] + (registry.hashFull ? '' : ' Build fingerprint is unavailable in this browser context, so sign-offs cannot be matched to this build.');
+
+      document.getElementById('stat-current').textContent = c.approvedCur.toLocaleString();
+      document.getElementById('stat-earlier').textContent = c.earlier.toLocaleString();
+      document.getElementById('stat-objections').textContent = c.objCur.toLocaleString();
+      const pct = Math.min(100, Math.round((c.approvedCur / REGISTRY_GOAL) * 100));
+      document.getElementById('stat-goal').textContent = `${pct}%`;
+      document.getElementById('stat-goal-bar').style.width = `${pct}%`;
+      document.getElementById('ruleset-hash-short').textContent = registry.hashFull || 'unavailable in this browser context';
+
+      renderReviewerTable();
+    }
+
+    function filteredReviewers() {
+      const q = registry.query.toLowerCase();
+      return registry.reviews
+        .filter(r => r.status === 'registration_checked')
+        .filter(r => !q || `${r.name} ${r.council} ${r.regNo} ${r.institution} ${r.country}`.toLowerCase().includes(q))
+        .sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function renderReviewerTable() {
+      const body = document.getElementById('reviewer-table-body');
+      const rows = filteredReviewers();
+      const pages = Math.max(1, Math.ceil(rows.length / REVIEWER_PAGE_SIZE));
+      registry.page = Math.min(Math.max(0, registry.page), pages - 1);
+      body.textContent = '';
+      const verdictLabel = { approve: 'Approve', approve_with_comments: 'Approve with comments', not_approved: 'Do not approve', unknown: '—' };
+      if (rows.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 7;
+        td.textContent = registry.status === 'online' ? 'No registration-checked reviewers match.' : 'No registry data loaded.';
+        tr.appendChild(td);
+        body.appendChild(tr);
+      }
+      rows.slice(registry.page * REVIEWER_PAGE_SIZE, (registry.page + 1) * REVIEWER_PAGE_SIZE).forEach(r => {
+        const tr = document.createElement('tr');
+        const onBuild = registry.hashFull && r.rulesetHash === registry.hashFull;
+        [
+          r.degree ? `${r.name}, ${r.degree}` : r.name,
+          `${r.council} ${r.regNo}`,
+          r.institution || '—',
+          r.country || '—',
+          r.date || '—',
+          verdictLabel[r.verdict],
+          onBuild ? 'This build' : 'Earlier build'
+        ].forEach(text => {
+          const td = document.createElement('td');
+          td.textContent = text;
+          tr.appendChild(td);
+        });
+        body.appendChild(tr);
+      });
+      document.getElementById('reviewer-list-count').textContent = `(${rows.length.toLocaleString()})`;
+      document.getElementById('reviewer-page-label').textContent = `Page ${registry.page + 1} of ${pages}`;
+    }
+
+    function onReviewerSearch() {
+      registry.query = document.getElementById('reviewer-search').value.trim();
+      registry.page = 0;
+      renderReviewerTable();
+    }
+
+    function reviewerPage(delta) {
+      registry.page += delta;
+      renderReviewerTable();
+    }
+
+    function generateSignoffRecord() {
+      const g = id => document.getElementById(id);
+      const msg = g('sub-msg');
+      const mail = g('sub-mailto');
+      mail.classList.add('hidden');
+      const required = ['sub-name', 'sub-council', 'sub-reg', 'sub-inst', 'sub-country'];
+      if (required.some(id => !g(id).value.trim()) || !g('sub-verdict').value || !g('sub-confirm').checked) {
+        msg.textContent = 'Please complete name, licensing body, registration number, institution, country, verdict, and tick the confirmation box.';
+        return;
+      }
+      if (!registry.hashFull) {
+        msg.textContent = 'The build fingerprint is unavailable in this browser context. Open the file in a current browser and try again.';
+        return;
+      }
+      const record = {
+        schema: 'reticulocyte-cds-signoff/1',
+        toolVersion: TOOL_VERSION,
+        rulesetHash: registry.hashFull,
+        submittedAt: new Date().toISOString(),
+        reviewer: {
+          name: g('sub-name').value.trim(),
+          degree: g('sub-degree').value.trim(),
+          council: g('sub-council').value.trim(),
+          regNo: g('sub-reg').value.trim(),
+          institution: g('sub-inst').value.trim(),
+          country: g('sub-country').value.trim(),
+          email: g('sub-email').value.trim()
+        },
+        verdict: g('sub-verdict').value,
+        comments: g('sub-comments').value.trim(),
+        attestation: 'I reviewed the reference ranges, thresholds and logic of this build, and the details above are accurate.'
+      };
+      const json = JSON.stringify(record, null, 2);
+      g('sub-output').value = json;
+      msg.textContent = 'Record prepared. It is not a published sign-off until the maintainer checks your registration and adds it to the registry.';
+      const to = registryConfig().submitEmail;
+      if (to) {
+        mail.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent('Sign-off record: Reticulocyte & Anemia Workup v' + TOOL_VERSION)}&body=${encodeURIComponent(json)}`;
+        mail.classList.remove('hidden');
+      }
+    }
+
+    // ---- Live submission to the Worker API (only when submitUrl is configured) ----
+    let turnstileToken = '';
+    let turnstileLoaded = false;
+    let pendingSubmissionId = '';
+
+    function setupSubmitUi() {
+      const cfg = registryConfig();
+      const live = Boolean(cfg.submitUrl);
+      document.getElementById('btn-submit-review').classList.toggle('hidden', !live);
+      document.getElementById('btn-prepare-record').classList.toggle('hidden', live);
+      document.getElementById('sub-consent-wrap').classList.toggle('hidden', !live);
+      document.getElementById('sub-mailto').classList.add('hidden');
+      if (live && cfg.turnstileSiteKey && !turnstileLoaded) {
+        turnstileLoaded = true;
+        window.onTurnstileReady = () => {
+          window.turnstile.render('#ts-box', { sitekey: cfg.turnstileSiteKey, callback: t => { turnstileToken = t; }, 'expired-callback': () => { turnstileToken = ''; } });
+        };
+        const sc = document.createElement('script');
+        sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileReady';
+        sc.async = true;
+        document.head.appendChild(sc);
+      }
+    }
+
+    async function postJson(url, body) {
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'omit', referrerPolicy: 'no-referrer' });
+      let j = {};
+      try { j = await r.json(); } catch (e) { /* keep empty */ }
+      if (!r.ok || j.ok === false) throw new Error(j.error || `Request failed (${r.status})`);
+      return j;
+    }
+
+    async function submitReview() {
+      const g = id => document.getElementById(id);
+      const msg = g('sub-msg');
+      const cfg = registryConfig();
+      const required = ['sub-name', 'sub-council', 'sub-reg', 'sub-inst', 'sub-country', 'sub-email'];
+      if (required.some(id => !g(id).value.trim()) || !g('sub-verdict').value || !g('sub-confirm').checked || !g('sub-consent').checked) {
+        msg.textContent = 'Please complete every required field (including email), choose a verdict, and tick both boxes.';
+        return;
+      }
+      if (!registry.hashFull) { msg.textContent = 'The build fingerprint is unavailable in this browser context.'; return; }
+      if (cfg.turnstileSiteKey && !turnstileToken) { msg.textContent = 'Please complete the bot check first.'; return; }
+      msg.textContent = 'Submitting…';
+      try {
+        const j = await postJson(cfg.submitUrl, {
+          name: g('sub-name').value, degree: g('sub-degree').value, council: g('sub-council').value, regNo: g('sub-reg').value,
+          institution: g('sub-inst').value, country: g('sub-country').value, email: g('sub-email').value,
+          verdict: g('sub-verdict').value, comments: g('sub-comments').value, consent: true,
+          rulesetHash: registry.hashFull, toolVersion: TOOL_VERSION, turnstileToken
+        });
+        pendingSubmissionId = j.id;
+        g('sub-otp-wrap').classList.remove('hidden');
+        msg.textContent = 'We emailed a 6-digit code. Enter it to confirm your email address.';
+        if (window.turnstile) { try { window.turnstile.reset(); } catch (e) { /* ignore */ } }
+        turnstileToken = '';
+      } catch (e) { msg.textContent = e.message; }
+    }
+
+    async function confirmEmailCode() {
+      const msg = document.getElementById('sub-msg');
+      try {
+        await postJson(registryConfig().verifyUrl, { id: pendingSubmissionId, code: document.getElementById('sub-otp').value.trim() });
+        document.getElementById('sub-otp-wrap').classList.add('hidden');
+        msg.textContent = 'Email confirmed. Your review is now waiting for the maintainer to check your registration. It is not public until approved.';
+      } catch (e) { msg.textContent = e.message; }
+    }
+
+    async function resendEmailCode() {
+      const msg = document.getElementById('sub-msg');
+      const cfg = registryConfig();
+      if (cfg.turnstileSiteKey && !turnstileToken) { msg.textContent = 'Complete the bot check to resend the code.'; return; }
+      try {
+        await postJson(cfg.resendUrl, { id: pendingSubmissionId, turnstileToken });
+        msg.textContent = 'A new code was sent.';
+        if (window.turnstile) { try { window.turnstile.reset(); } catch (e) { /* ignore */ } }
+        turnstileToken = '';
+      } catch (e) { msg.textContent = e.message; }
+    }
+
+    function copySignoffRecord() {
+      const box = document.getElementById('sub-output');
+      if (!box.value) return;
+      box.select();
+      try { document.execCommand('copy'); } catch (e) { if (navigator.clipboard) navigator.clipboard.writeText(box.value); }
+      document.getElementById('sub-msg').textContent = 'Copied.';
+    }
+
+
+    window.addEventListener('online', loadRegistry);
+    window.addEventListener('offline', loadRegistry);
+    window.addEventListener('DOMContentLoaded', () => { setupSubmitUi(); loadRegistry(); });
+</script>
+
+  <script id="registry-transparency-script">
+    (function () {
+      var lastData = null;
+      var origVerify = window.verifySignedRegistry;
+      window.verifySignedRegistry = async function (envelope, jwk) {
+        var r = await origVerify(envelope, jwk);
+        lastData = r && r.ok ? r.data : null;
+        return r;
+      };
+      var origRender = window.renderRegistry;
+      window.renderRegistry = function () { origRender(); renderTransparency(); };
+      var REASON = { registration_not_found: 'registration not found', identity_not_confirmed: 'identity not confirmed',
+        not_a_registered_physician: 'not a registered physician', duplicate: 'duplicate', spam_or_abuse: 'spam or abuse',
+        impersonation_reported: 'impersonation reported', withdrawn_by_reviewer: 'withdrawn by reviewer', other: 'other', unspecified: 'unspecified' };
+      var METHOD = { independent_email: 'independent email', published_institutional_email: 'published institutional email', phone_callback: 'phone call-back', legacy: 'legacy (not re-checked)' };
+      function sum(list) { return list.reduce(function (a, x) { return a + (x.count || 0); }, 0); }
+      function byReason(list) {
+        var m = {}; list.forEach(function (x) { m[x.reason] = (m[x.reason] || 0) + x.count; });
+        return Object.keys(m).map(function (k) { return (REASON[k] || k) + ' ×' + m[k]; }).join(', ');
+      }
+      function renderTransparency() {
+        var box = document.getElementById('registry-transparency');
+        if (!box) return;
+        box.textContent = '';
+        if (typeof registry === 'undefined' || registry.status !== 'online' || !lastData) return;
+        var fp = registry.hashFull;
+        var t = lastData.transparency || { rejected: [], pendingReview: [] };
+        var onBuild = function (x) { return fp && x.rulesetHash === fp; };
+        var rej = (t.rejected || []).filter(onBuild);
+        var rejObj = rej.filter(function (x) { return x.verdict === 'not_approved'; });
+        var rejApp = rej.filter(function (x) { return x.verdict !== 'not_approved'; });
+        var pend = sum((t.pendingReview || []).filter(onBuild));
+        var revs = (lastData.reviews || []).filter(onBuild);
+        var methods = {}; revs.forEach(function (r) { var k = r.verification || 'legacy'; methods[k] = (methods[k] || 0) + 1; });
+        var lines = [];
+        lines.push('Not published on this build: ' + sum(rej) + ' rejected submission' + (sum(rej) === 1 ? '' : 's') +
+          (rej.length ? ' — objections ' + sum(rejObj) + (rejObj.length ? ' (' + byReason(rejObj) + ')' : '') +
+          ', approvals ' + sum(rejApp) + (rejApp.length ? ' (' + byReason(rejApp) + ')' : '') : '') + '. Awaiting review: ' + pend + '.');
+        if (revs.length) lines.push('Identity checks of published reviewers: ' + Object.keys(methods).map(function (k) { return (METHOD[k] || k) + ' ' + methods[k]; }).join(', ') + '.');
+        if (lastData.auditHead) lines.push('Audit log head #' + lastData.auditHead.id + ' · ' + String(lastData.auditHead.hash).slice(0, 12) + '…, anchored daily in GitHub.');
+        lines.forEach(function (l, i) { if (i) box.appendChild(document.createElement('br')); box.appendChild(document.createTextNode(l)); });
+        var url = (window.REGISTRY_CONFIG || {}).anchorsUrl;
+        if (url && /^https:\/\//.test(url)) {
+          box.appendChild(document.createTextNode(' '));
+          var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'cite-link'; a.textContent = 'View anchors';
+          box.appendChild(a);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

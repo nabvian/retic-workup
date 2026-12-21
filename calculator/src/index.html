@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Reticulocyte &amp; Anemia Workup — v__VERSION__</title>
+  <meta name="description" content="Free, open-source reticulocyte and anemia work-up calculator for licensed clinicians. Uses your laboratory's own reference ranges. Runs in the browser.">
+  <style>/*__STYLES__*/</style>
+  <!-- Deployment settings. Editing this block does not change the build fingerprint. -->
+  <script id="app-config">
+    window.APP_CONFIG = {
+      feedbackUrl: '',        // e.g. 'https://retic-workup.YOURSUBDOMAIN.workers.dev/api/feedback' — empty = feedback is saved as a file instead
+      turnstileSiteKey: '',   // Cloudflare Turnstile public site key (optional; bot check on feedback)
+      repoUrl: 'https://github.com/nabvian/retic-workup',
+      signoffPage: 'signoff.html',
+      termsUrl: 'FEEDBACK_TERMS.html'
+    };
+  </script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="4"/><circle cx="16" cy="16" r="4"/><path d="M11 5l2 2M11 19l2-2"/></svg>
+      Reticulocyte &amp; Anemia Workup
+    </div>
+    <span class="chip chip-version">v__VERSION__</span>
+    <span class="chip chip-local" title="The calculation runs in this browser. No values leave the page unless you press Send feedback.">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      Runs locally: nothing is sent unless you press Send feedback
+    </span>
+    <span class="spacer"></span>
+    <div class="seg" role="group" aria-label="Units">
+      <button type="button" id="u-conv" class="on">Conventional</button>
+      <button type="button" id="u-si">SI</button>
+    </div>
+    <div class="profile-box">
+      <label for="profile-select">Lab profile:</label>
+      <select id="profile-select" aria-label="Lab profile"></select>
+      <button type="button" class="btn btn-sm" id="btn-profile-edit">Edit</button>
+    </div>
+  </div>
+</header>
+
+<div class="cases-bar hidden no-print" id="cases-bar" aria-label="Reports loaded">
+  <div class="cases-inner">
+    <span class="field-label">Reports</span>
+    <div id="case-chips" class="case-chips"></div>
+    <span class="spacer"></span>
+    <button type="button" class="btn btn-sm" id="btn-batch">Batch summary</button>
+    <button type="button" class="btn btn-sm btn-ghost" id="btn-clear-cases">Close all reports</button>
+  </div>
+</div>
+
+<div class="print-only" style="padding:0 0 8px">
+  <strong style="font-size:15pt">Reticulocyte &amp; Anemia Workup — calculation report</strong><br>
+  <span class="small" id="print-meta"></span>
+</div>
+
+<main class="layout">
+    <div class="card review hidden span-all" id="review" aria-live="polite">
+      <div class="row" style="justify-content:space-between">
+        <h3 style="margin:0" id="rv-title">Check the values read from the report</h3>
+        <span class="chip chip-version" id="rv-method"></span>
+      </div>
+      <p class="small" style="margin:6px 0 8px">Compare each line with the report. The table below shows every value and range <strong>in the report's own unit</strong>; the calculation converts them to the tool's units (shown here under "Used").</p>
+      <div id="rv-group" class="small"></div>
+      <div id="rv-checks"></div>
+      <div style="overflow-x:auto"><table class="ref rv-table" id="rv-table"></table></div>
+      <div id="rv-missing" class="small"></div>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="btn btn-primary" id="btn-confirm">Values checked: calculate</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-discard">Discard this report</button>
+      </div>
+    </div>
+    <div class="card hidden small span-all" id="review-done"></div>
+  <!-- LEFT: inputs -->
+  <section class="col" aria-label="Inputs">
+    <div class="card loader no-print" id="loader">
+      <div class="dropzone" id="dropzone">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg>
+        <div>
+          <strong>Load lab reports</strong> — drop them here, or
+          <label class="btn btn-sm btn-primary" for="file-input">Choose files</label>
+          <button type="button" class="btn btn-sm" id="btn-paste">Paste text</button>
+          <div class="small muted">PDF, photo (JPG/PNG), text, CSV, HL7 v2 or FHIR JSON · one or many · read in this browser, nothing is uploaded</div>
+        </div>
+        <input type="file" id="file-input" multiple accept=".pdf,.txt,.csv,.tsv,.hl7,.json,.text,image/*,application/pdf,text/plain" class="hidden">
+      </div>
+      <div id="paste-box" class="hidden" style="margin-top:10px">
+        <textarea id="paste-text" class="input" rows="6" placeholder="Paste the report text (from the PDF, the LIS screen or an email). Only the test lines are read."></textarea>
+        <div class="row" style="margin-top:6px"><button type="button" class="btn btn-sm btn-primary" id="btn-read-paste">Read text</button><button type="button" class="btn btn-sm btn-ghost" id="btn-paste-cancel">Cancel</button></div>
+      </div>
+      <div id="loader-msg" class="small" style="margin-top:6px"></div>
+    </div>
+
+
+    <div class="card presets-card">
+      <div class="row" style="justify-content:space-between">
+        <label class="field-label" for="group-select">Patient group</label>
+        <select id="group-select" class="input"></select>
+      </div>
+      <div class="option-grid">
+        <span class="lbl">Anemia defined by</span>
+        <div class="seg teal" role="group" aria-label="Anemia definition">
+          <button type="button" id="def-lab" class="on" title="Hb below your lab's lower limit">Lab lower limit</button>
+          <button type="button" id="def-who" title="Hb below the WHO 2024 cutoff for the group">WHO 2024 cutoff</button>
+        </div>
+        <span class="lbl">CRC normal Hct</span>
+        <div class="seg teal" role="group" aria-label="CRC mode">
+          <button type="button" id="crc-45" class="on">45% (standard)</button>
+          <button type="button" id="crc-grp">Group-adjusted</button>
+        </div>
+      </div>
+      <hr class="divider">
+      <span class="field-label">Example cases</span>
+      <div class="presets" id="presets"></div>
+    </div>
+
+    <div class="card table-card">
+      <table class="inputs" aria-label="Values and your laboratory's reference ranges">
+        <thead><tr><th>Parameter</th><th style="width:84px">Value</th><th style="width:96px">Unit</th><th style="width:70px">Lab low</th><th style="width:70px">Lab high</th><th>Range</th></tr></thead>
+        <tbody id="input-rows"></tbody>
+      </table>
+      <div class="table-foot">
+        <button type="button" class="btn btn-sm" id="btn-save-ranges">Save ranges to lab profile</button>
+        <button type="button" class="btn btn-sm" id="btn-clear-values">Clear values</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-hct-from-hb">Hct ≈ Hb × 3</button>
+        <span class="small muted" id="range-msg"></span>
+      </div>
+    </div>
+    <p class="small muted no-print" style="margin:0 4px">
+      Load a report, or type the values. Choose each row's unit to match the report; the tool converts to its own units for calculation. Enter the reference ranges printed on your lab report: blank range boxes use generic fallback values (shown in grey), and every result lists them.
+      Lab profiles are kept only in this browser.
+    </p>
+  </section>
+
+  <!-- RIGHT: results -->
+  <section class="col" aria-label="Result" aria-live="polite">
+    <div id="validation" class="notice amber hidden"></div>
+
+    <article class="card result" id="result-card">
+      <span class="pill" id="r-pill"></span>
+      <h2 id="r-category"></h2>
+      <p class="headline" id="r-headline"></p>
+      <p class="expl" id="r-expl"></p>
+      <div id="r-secondary" class="callout hidden"></div>
+      <div id="r-cyto" class="callout crit hidden"></div>
+      <div class="rule"><span class="muted" style="font-weight:700">Rule that fired:</span> <code id="r-rule"></code></div>
+      <div class="cites" id="r-cites"></div>
+    </article>
+
+    <div class="tiles" id="tiles">
+      <div class="tile"><div class="t">RPI</div><div class="v" id="t-rpi">—</div><span class="badge" id="t-rpi-b"></span><div class="s" id="t-rpi-s"></div></div>
+      <div class="tile"><div class="t">Corrected retic %</div><div class="v" id="t-crc">—</div><div class="s" id="t-crc-s"></div></div>
+      <div class="tile"><div class="t">ARC ×10⁹/L</div><div class="v" id="t-arc">—</div><div class="s" id="t-arc-s"></div></div>
+      <div class="tile"><div class="t">Mentzer &amp; Sehgal</div><div class="v sm" id="t-ms">—</div><div class="s" id="t-ms-s"></div></div>
+    </div>
+
+    <div class="card sev">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg>
+      <span class="k">Anemia severity:</span> <span id="sev-text">—</span>
+      <span class="cmp" id="sev-cmp"></span>
+      <div id="sev-note" class="small muted hidden" style="flex-basis:100%"></div>
+    </div>
+
+    <div id="fallback-note" class="notice amber hidden">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>
+      <div id="fallback-text"></div>
+    </div>
+
+    <div class="card">
+      <h3>Suggested next tests</h3>
+      <ol class="steps" id="steps"></ol>
+    </div>
+
+    <details class="panel" id="pitfalls-panel">
+      <summary>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>
+        Pitfalls to check <span class="count" id="pit-count">0</span><span class="exp">Expand</span>
+      </summary>
+      <div class="body" id="pitfalls"></div>
+    </details>
+
+    <details class="panel methods" id="methods-panel">
+      <summary>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0c6b5d" stroke-width="2" aria-hidden="true"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>
+        Methods &amp; sources <span class="exp">Expand</span>
+      </summary>
+      <div class="body" id="methods"></div>
+    </details>
+
+    <div class="row actions">
+      <button type="button" class="btn" id="btn-copy">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        Copy summary</button>
+      <button type="button" class="btn" id="btn-print">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z"/></svg>
+        Print report</button>
+      <a class="btn btn-ghost" id="link-signoff" href="signoff.html">Clinical sign-offs for this build</a>
+      <span class="small muted" id="copy-msg"></span>
+    </div>
+
+    <!-- Feedback (opt-in; the only thing that sends data) -->
+    <section class="card feedback" id="feedback" aria-labelledby="fb-title">
+      <div class="row" style="justify-content:space-between">
+        <h3 id="fb-title" style="margin:0">Send feedback on this result</h3>
+        <div class="seg teal" role="group" aria-label="Do you agree with the result">
+          <button type="button" id="fb-agree">Agree</button>
+          <button type="button" id="fb-disagree">Disagree</button>
+        </div>
+      </div>
+      <p class="small muted" style="margin:6px 0 0">Optional. Sends the values, ranges and result shown on this page with your answer below, so the rules can be checked against real cases. Nothing else on this page is ever sent.</p>
+      <div class="fb-grid">
+        <div><label for="fb-pattern">What do you think it is?</label><select id="fb-pattern" class="input"></select></div>
+        <div><label for="fb-dx">Final diagnosis (optional)</label><input id="fb-dx" class="input" maxlength="160" placeholder="e.g. Confirmed IDA (ferritin 6 ng/mL)"></div>
+        <div><label for="fb-confirm">How was it confirmed? (optional)</label>
+          <select id="fb-confirm" class="input">
+            <option value="">Not confirmed / not known</option>
+            <option value="iron_studies">Iron studies</option><option value="hplc">Hb HPLC / electrophoresis</option>
+            <option value="b12_folate">B12 / folate levels</option><option value="hemolysis_workup">Hemolysis work-up / DAT</option>
+            <option value="marrow">Bone marrow</option><option value="response_to_treatment">Response to treatment</option>
+            <option value="clinical">Clinical follow-up</option><option value="other">Other</option>
+          </select></div>
+        <div><label for="fb-role">Your role</label>
+          <select id="fb-role" class="input">
+            <option value="">Select…</option>
+            <option value="hematologist">Hematologist</option><option value="pathologist">Pathologist / lab physician</option>
+            <option value="physician">Physician / internist</option><option value="pediatrician">Pediatrician</option>
+            <option value="obstetrician">Obstetrician</option><option value="resident">Resident / trainee</option>
+            <option value="lab_scientist">Lab scientist / technologist</option><option value="other">Other</option>
+          </select></div>
+        <div class="full"><label for="fb-comment">Why? (optional)</label>
+          <textarea id="fb-comment" class="input" rows="2" maxlength="1000" placeholder="Which rule or range looks wrong, and what would you expect?"></textarea></div>
+        <div><label for="fb-country">Country (optional)</label><input id="fb-country" class="input" maxlength="60"></div>
+        <div><label for="fb-email">Email for follow-up (optional)</label><input id="fb-email" class="input" type="email" maxlength="120" placeholder="Kept private"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="fb-c1">
+        <span>These values contain no patient identifiers (no name, ID, hospital number, date of birth, phone or address), and my institution's rules allow me to share de-identified results.</span></label>
+      <label class="check"><input type="checkbox" id="fb-c2">
+        <span>I agree to the <a id="fb-terms" href="FEEDBACK_TERMS.html" target="_blank" rel="noopener">feedback terms</a>: DAS Holding stores this feedback and may use it to improve this tool and in its other products, including commercial ones. My email, if given, is used only to follow up.</span></label>
+      <div id="ts-box" style="margin-top:8px"></div>
+      <div class="row" style="justify-content:flex-end; margin-top:8px">
+        <button type="button" class="btn" id="fb-download" title="Save the feedback as a file instead of sending it">Save as file</button>
+        <button type="button" class="btn btn-primary" id="fb-send" disabled>Send</button>
+      </div>
+      <div id="fb-msg" class="fb-msg"></div>
+    </section>
+  </section>
+</main>
+
+<footer class="foot">
+  Educational calculation aid for licensed clinicians. Not a diagnosis: interpret with the full clinical picture and your laboratory's validated reference intervals.
+  Not clinically validated. Apache-2.0 · <a id="repo-link" href="#">Source code, methods and sources on GitHub</a> ·
+  Build <span class="mono" id="foot-hash">…</span>
+</footer>
+
+<!-- Lab profile editor -->
+<div class="modal-bg hidden" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+  <div class="modal">
+    <div class="row" style="justify-content:space-between"><h2 id="pm-title">Lab profiles</h2><button type="button" class="btn btn-sm" id="pm-close">Close</button></div>
+    <p class="small muted">A profile holds your laboratory's reference intervals. Hb, Hct, RBC, MCV, WBC and platelets are saved per patient group; reticulocyte, ARC, Ret-He, IRF and RDW-CV ranges are saved once for the analyzer. Profiles stay in this browser; export one to share it with colleagues or keep a copy.</p>
+    <div class="fb-grid">
+      <div><label for="pm-name">Profile name</label><input id="pm-name" class="input" maxlength="80"></div>
+      <div><label for="pm-analyzer">Analyzer</label><input id="pm-analyzer" class="input" maxlength="80" placeholder="e.g. Sysmex XN-1000"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="btn btn-sm btn-primary" id="pm-save">Save name</button>
+      <button type="button" class="btn btn-sm" id="pm-new">New profile</button>
+      <button type="button" class="btn btn-sm" id="pm-export">Export JSON</button>
+      <label class="btn btn-sm" for="pm-import">Import JSON</label><input type="file" id="pm-import" accept="application/json,.json" class="hidden">
+      <button type="button" class="btn btn-sm" id="pm-delete">Delete profile</button>
+    </div>
+    <div id="pm-msg" class="small muted" style="margin-top:6px"></div>
+    <div style="overflow-x:auto; margin-top:12px"><table class="ref" id="pm-table"></table></div>
+  </div>
+</div>
+
+<!-- Batch summary -->
+<div class="modal-bg hidden" id="batch-modal" role="dialog" aria-modal="true" aria-labelledby="bm-title">
+  <div class="modal" style="max-width:1100px">
+    <div class="row" style="justify-content:space-between"><h2 id="bm-title">Batch summary</h2><button type="button" class="btn btn-sm" id="bm-close">Close</button></div>
+    <p class="small muted">Results for every report loaded in this browser session. Reports that are not yet checked show "needs review". Nothing here is saved or sent.</p>
+    <div style="overflow-x:auto"><table class="ref" id="bm-table"></table></div>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn btn-sm btn-primary" id="bm-csv">Download CSV</button><button type="button" class="btn btn-sm" id="bm-copy">Copy</button><span class="small muted" id="bm-msg"></span></div>
+  </div>
+</div>
+
+<script id="engine-script">/*__ENGINE__*/</script>
+<script id="extract-script">/*__EXTRACT__*/</script>
+<script id="app-script">/*__APP__*/</script>
+</body>
+</html>
