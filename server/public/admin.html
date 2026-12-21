@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Sign-off admin</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#111827; --muted:#6b7280; --line:#e5e7eb; --ok:#1e6b45; --bad:#9b2c2c; --warn:#8a5a12; --warn-bg:#fdf8ef; --pri:#1f4e79; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0e1116; --card:#151a21; --text:#e6e8eb; --muted:#8b93a0; --line:#252d38; --ok:#8fd0ad; --bad:#f0a3a3; --warn:#e3bd72; --warn-bg:rgba(214,158,46,.1); --pri:#7fa8d1; } }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:20px; }
+  h1 { font-size:17px; font-weight:600; margin:0 0 2px; } h3 { font-size:13px; font-weight:600; margin:12px 0 6px; }
+  .muted { color:var(--muted); font-size:12px; }
+  .tabs { display:flex; gap:6px; margin:14px 0; border-bottom:1px solid var(--line); }
+  .tabs button { border:0; border-bottom:2px solid transparent; border-radius:0; background:none; padding:8px 10px; color:var(--muted); }
+  .tabs button.active { color:var(--text); border-bottom-color:var(--pri); font-weight:600; }
+  button { cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:6px; padding:6px 12px; font:inherit; }
+  button.pri { background:var(--pri); color:#fff; border-color:var(--pri); } button.bad { color:var(--bad); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:12px; }
+  .row { display:grid; grid-template-columns:160px 1fr; gap:3px 12px; font-size:13px; } .row b { color:var(--muted); font-weight:500; }
+  .flag { display:inline-block; font-size:11.5px; padding:1px 7px; border-radius:4px; background:var(--warn-bg); color:var(--warn); margin:0 6px 6px 0; }
+  .ok { color:var(--ok); } .bad-t { color:var(--bad); }
+  .step { border-top:1px solid var(--line); margin-top:12px; padding-top:4px; }
+  textarea, input[type=text], input[type=email], input[type=url], select { width:100%; box-sizing:border-box; border:1px solid var(--line); border-radius:6px; padding:6px 8px; background:var(--bg); color:var(--text); font:inherit; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; } @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; } th,td { text-align:left; padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top; word-break:break-word; }
+  th { color:var(--muted); font-weight:500; }
+  #msg { margin:8px 0; font-size:13px; min-height:18px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sign-off and feedback admin</h1>
+  <div class="muted" id="who">Loading…</div>
+  <div class="tabs">
+    <button id="t-pending" class="active" onclick="show('pending')">Pending review</button>
+    <button id="t-approved" onclick="show('approved')">Approved</button>
+    <button id="t-audit" onclick="show('audit')">Audit log</button>
+    <button id="t-feedback" onclick="show('feedback')">Feedback</button>
+  </div>
+  <div id="msg"></div>
+  <div id="view"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, attrs = {}) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const j = await r.json().catch(() => ({ ok: false, error: 'Bad response (' + r.status + ')' }));
+  if (!j.ok) throw new Error(j.error || 'Request failed');
+  return j;
+}
+function say(text, bad) { const m = $('msg'); m.textContent = text || ''; m.style.color = bad ? 'var(--bad)' : 'var(--ok)'; }
+function show(tab) {
+  ['pending', 'approved', 'audit', 'feedback'].forEach(t => $('t-' + t).classList.toggle('active', t === tab));
+  say(''); ({ pending: loadPending, approved: loadApproved, audit: loadAudit, feedback: loadFeedback })[tab]().catch(e => say(e.message, true));
+}
+const METHOD = { independent_email: 'Independent email (link confirmed)', published_institutional_email: 'Published institutional email', phone_callback: 'Phone call-back', legacy: 'Legacy (not re-checked)' };
+const REASON = { registration_not_found: 'Registration not found on register', identity_not_confirmed: 'Identity could not be confirmed', not_a_registered_physician: 'Not a registered physician', duplicate: 'Duplicate', spam_or_abuse: 'Spam or abuse', impersonation_reported: 'Impersonation reported', withdrawn_by_reviewer: 'Withdrawn by reviewer', other: 'Other' };
+function rows(card, pairs) { const r = el('div', undefined, { class: 'row' }); pairs.forEach(([k, v]) => { r.appendChild(el('b', k)); r.appendChild(el('span', v || '—')); }); card.appendChild(r); }
+
+async function loadPending() {
+  const j = await api('/api/admin/pending');
+  $('who').textContent = 'Signed in as ' + j.admin;
+  const view = $('view'); view.textContent = '';
+  if (!j.items.length) { view.appendChild(el('div', 'No submissions waiting.', { class: 'muted' })); return; }
+  j.items.forEach(it => {
+    const card = el('div', undefined, { class: 'card' });
+    const flags = el('div');
+    if (it.freeEmail) flags.appendChild(el('span', 'Free email domain', { class: 'flag' }));
+    if (!it.currentBuild) flags.appendChild(el('span', 'Not the current build', { class: 'flag' }));
+    if (!it.council_recognised) flags.appendChild(el('span', 'Council not recognised — set a code', { class: 'flag' }));
+    if (it.possibleDuplicate) flags.appendChild(el('span', 'Possible duplicate person', { class: 'flag' }));
+    if (it.verdict === 'not_approved') flags.appendChild(el('span', 'Objection — can only be rejected on identity/eligibility grounds', { class: 'flag' }));
+    card.appendChild(flags);
+    rows(card, [
+      ['Name', it.degree ? it.name + ', ' + it.degree : it.name],
+      ['Council (typed → code)', it.council + '  →  ' + it.council_code],
+      ['Registration no.', it.reg_no],
+      ['Institution / country', it.institution + ', ' + it.country],
+      ['Submitter email', it.email + ' (inbox confirmed ' + (it.email_verified_at || '').slice(0, 10) + ')'],
+      ['Verdict', it.verdict], ['Comments', it.comments], ['Build', it.ruleset_hash.slice(0, 16) + '…']
+    ]);
+
+    const s1 = el('div', undefined, { class: 'step' }); s1.appendChild(el('h3', '1. Registration exists on the council register'));
+    const a1 = el('div', undefined, { class: 'actions' });
+    if (it.lookupUrl) a1.appendChild(el('a', 'Open council register ↗', { href: it.lookupUrl, target: '_blank', rel: 'noopener noreferrer' }));
+    else a1.appendChild(el('span', 'No lookup link for this council — search its public register manually.', { class: 'muted' }));
+    s1.appendChild(a1); card.appendChild(s1);
+
+    const s2 = el('div', undefined, { class: 'step' }); s2.appendChild(el('h3', '2. The submitter is that person (independent channel)'));
+    const st = { unverified: ['Not confirmed', 'bad-t'], pending: ['Link sent to ' + (it.identity_contact_hint || '') + ' on ' + (it.identity_sent_at || '').slice(0, 10) + ' — waiting for the reviewer', ''], verified: ['Confirmed: ' + (METHOD[it.identity_method] || it.identity_method) + ' (' + (it.identity_contact_hint || '') + ')', 'ok'], disputed: ['Disputed', 'bad-t'] }[it.identity_status] || ['?', ''];
+    s2.appendChild(el('div', 'Status: ' + st[0], { class: st[1] }));
+    if (it.identity_source_url) { const src = el('div', undefined, { class: 'muted' }); src.append('Source: '); src.appendChild(el('a', it.identity_source_url, { href: it.identity_source_url, target: '_blank', rel: 'noopener noreferrer' })); s2.appendChild(src); }
+    if (it.identity_status !== 'verified') {
+      const g = el('div', undefined, { class: 'grid2' });
+      const contact = el('input', undefined, { type: 'email', placeholder: 'Address YOU found (hospital / university / council directory)' });
+      const src = el('input', undefined, { type: 'url', placeholder: 'https:// page where you found it' });
+      g.append(contact, src); s2.appendChild(g);
+      const b = el('button', 'Send confirmation link');
+      b.onclick = async () => { try { await api('/api/admin/identity/send', { id: it.id, contactEmail: contact.value, sourceUrl: src.value }); say('Confirmation link sent. The reviewer must open it and confirm.'); await loadPending(); } catch (e) { say(e.message, true); } };
+      const a2 = el('div', undefined, { class: 'actions' }); a2.append(b, el('span', 'Must differ from the address the submitter typed.', { class: 'muted' })); s2.appendChild(a2);
+      s2.appendChild(el('div', 'Or record another check:', { class: 'muted', style: 'margin-top:10px' }));
+      const g2 = el('div', undefined, { class: 'grid2' });
+      const method = el('select'); [['phone_callback', 'Phone call-back to a number listed on a public page'], ['published_institutional_email', 'Submitter’s own address is listed on an institutional page']].forEach(([v, t]) => method.appendChild(el('option', t, { value: v })));
+      const src2 = el('input', undefined, { type: 'url', placeholder: 'https:// page that lists the number / address' });
+      g2.append(method, src2); s2.appendChild(g2);
+      const note2 = el('input', undefined, { type: 'text', placeholder: 'What you checked (e.g. "Called hospital switchboard, put through to Dr X, confirmed submission")' });
+      note2.style.marginTop = '8px'; s2.appendChild(note2);
+      const b2 = el('button', 'Record identity check');
+      b2.onclick = async () => { try { await api('/api/admin/identity/attest', { id: it.id, method: method.value, sourceUrl: src2.value, note: note2.value }); say('Identity check recorded.'); await loadPending(); } catch (e) { say(e.message, true); } };
+      const a3 = el('div', undefined, { class: 'actions' }); a3.appendChild(b2); s2.appendChild(a3);
+    }
+    card.appendChild(s2);
+
+    const s3 = el('div', undefined, { class: 'step' }); s3.appendChild(el('h3', '3. Decision'));
+    const code = el('input', undefined, { type: 'text', placeholder: 'Council code (e.g. IN-NMC, UK-GMC, US-NYSED)' });
+    code.value = it.council_recognised ? it.council_code : '';
+    const note = el('textarea', undefined, { rows: '2', placeholder: 'What you checked (required)' });
+    s3.append(code, note); note.style.marginTop = '8px';
+    const confirm = el('input', undefined, { type: 'checkbox' });
+    const lbl = el('label', ' I checked this registration on the issuing council’s register.'); lbl.prepend(confirm);
+    const ok = el('button', 'Approve and publish', { class: 'pri' });
+    ok.disabled = it.identity_status !== 'verified';
+    if (ok.disabled) ok.title = 'Confirm identity first (step 2)';
+    ok.onclick = () => decide({ id: it.id, decision: 'approve', note: note.value, confirmedOnRegister: confirm.checked, councilCode: code.value });
+    const reason = el('select'); reason.appendChild(el('option', 'Rejection reason…', { value: '' }));
+    (it.verdict === 'not_approved' ? j.objectionRejectReasons : j.rejectReasons).forEach(r => reason.appendChild(el('option', REASON[r] || r, { value: r })));
+    reason.style.width = 'auto';
+    const no = el('button', 'Reject', { class: 'bad' });
+    no.onclick = () => decide({ id: it.id, decision: 'reject', note: note.value, reasonCode: reason.value });
+    const a4 = el('div', undefined, { class: 'actions' }); a4.append(lbl, ok, reason, no); s3.appendChild(a4);
+    s3.appendChild(el('div', 'Rejections are counted publicly by build, verdict and reason.', { class: 'muted' }));
+    card.appendChild(s3);
+    view.appendChild(card);
+  });
+}
+async function decide(body) {
+  try { await api('/api/admin/decision', body); say(body.decision === 'approve' ? 'Approved. Registry re-signed.' : 'Rejected. Registry re-signed (rejection counted publicly).'); await loadPending(); }
+  catch (e) { say(e.message, true); }
+}
+async function loadApproved() {
+  const j = await api('/api/admin/approved'); const view = $('view'); view.textContent = '';
+  if (!j.items.length) { view.appendChild(el('div', 'No approved entries yet.', { class: 'muted' })); return; }
+  j.items.forEach(it => {
+    const card = el('div', undefined, { class: 'card' });
+    card.appendChild(el('div', it.name + ' — ' + it.council_code + ' ' + it.reg_no + ' — ' + it.institution + ', ' + it.country));
+    card.appendChild(el('div', 'Verdict: ' + it.verdict + ' · identity: ' + (METHOD[it.identity_method] || 'legacy') + ' · approved by ' + it.reviewed_by + ' on ' + (it.reviewed_at || '').slice(0, 10), { class: 'muted' }));
+    const reason = el('input', undefined, { type: 'text', placeholder: 'Reason for revoking (required)' });
+    const btn = el('button', 'Revoke', { class: 'bad' });
+    btn.onclick = async () => { try { await api('/api/admin/revoke', { id: it.id, reason: reason.value }); say('Revoked. Registry re-signed.'); await loadApproved(); } catch (e) { say(e.message, true); } };
+    const a = el('div', undefined, { class: 'actions' }); a.append(reason, btn); card.appendChild(a); view.appendChild(card);
+  });
+}
+async function loadAudit() {
+  const j = await api('/api/admin/audit'); const view = $('view'); view.textContent = '';
+  const c = el('div', j.chain.ok ? 'Hash chain intact (' + j.chain.rows + ' entries).' : 'HASH CHAIN BROKEN at entry ' + j.chain.brokenAtId + '. Investigate immediately.');
+  c.className = j.chain.ok ? 'ok' : 'bad-t'; c.style.fontWeight = '600'; view.appendChild(c);
+  const a = j.anchors || {};
+  let at;
+  if (!a.configured) at = el('div', 'GitHub anchors: not configured (set ANCHOR_URL in wrangler.toml).', { class: 'muted' });
+  else if (a.error) at = el('div', 'GitHub anchors: ' + a.error, { class: 'bad-t' });
+  else if (a.ok) at = el('div', 'GitHub anchors match: ' + a.checked + ' checked' + (a.lastAnchoredAt ? ', last anchored ' + a.lastAnchoredAt.slice(0, 16).replace('T', ' ') : '') + '.', { class: 'ok' });
+  else at = el('div', 'GITHUB ANCHOR MISMATCH: ' + a.mismatches.map(m => '#' + m.auditId + ' ' + m.problem).join('; ') + '. The log was altered after it was anchored.', { class: 'bad-t' });
+  at.style.marginBottom = '10px'; view.appendChild(at);
+  view.appendChild(el('div', 'Current head: #' + j.head.id + ' ' + j.head.hash.slice(0, 16) + '…', { class: 'muted' }));
+  const t = el('table'); const h = el('tr'); ['#', 'Time', 'Actor', 'Action', 'Submission', 'Detail'].forEach(x => h.appendChild(el('th', x))); t.appendChild(h);
+  j.items.forEach(r => { const tr = el('tr'); [r.id, r.ts, r.actor, r.action, (r.submission_id || '').slice(0, 8), r.detail || ''].forEach(x => tr.appendChild(el('td', String(x)))); t.appendChild(tr); });
+  view.appendChild(t);
+}
+show('pending');
+
+// ---- Feedback (de-identified case data + clinician verdicts; DAS Holding data, see FEEDBACK_TERMS.md)
+async function loadFeedback() {
+  const j = await api('/api/admin/feedback?limit=200');
+  $('who').textContent = 'Signed in as ' + j.admin;
+  const view = $('view'); view.textContent = '';
+  const card = el('div', undefined, { class: 'card' });
+  card.appendChild(el('b', 'Export (every export is written to the audit log)'));
+  const links = el('div'); links.style.margin = '8px 0';
+  [['JSONL (for software / PATHEX)', 'format=jsonl'], ['CSV (spreadsheet)', 'format=csv'], ['CSV with contact emails', 'format=csv&includeContact=1']].forEach(([t, q]) => {
+    const a = el('a', t, { href: '/api/admin/feedback/export?' + q }); a.style.marginRight = '14px'; links.appendChild(a);
+  });
+  card.appendChild(links);
+  const st = el('table'); const sh = el('tr'); ['Server pattern', 'Total', 'Agree', 'Disagree', 'Agreement'].forEach(x => sh.appendChild(el('th', x))); st.appendChild(sh);
+  j.stats.forEach(s => { const tr = el('tr'); [s.pattern, s.total, s.agree, s.total - s.agree, Math.round(100 * s.agree / s.total) + '%'].forEach(x => tr.appendChild(el('td', String(x)))); st.appendChild(tr); });
+  card.appendChild(st);
+  view.appendChild(card);
+  const del = el('div', undefined, { class: 'card' });
+  del.appendChild(el('b', 'Delete a record (sender request or identifier found)'));
+  const idIn = el('input', undefined, { placeholder: '32-character reference', size: '36' }), rsIn = el('input', undefined, { placeholder: 'Reason', size: '30' });
+  const btn = el('button', 'Delete');
+  btn.onclick = async () => { try { await api('/api/admin/feedback/delete', { id: idIn.value.trim(), reason: rsIn.value.trim() }); say('Deleted.'); loadFeedback(); } catch (e) { say(e.message, true); } };
+  const row = el('div'); row.style.marginTop = '8px'; [idIn, rsIn, btn].forEach(x => { x.style.marginRight = '6px'; row.appendChild(x); }); del.appendChild(row);
+  view.appendChild(del);
+  const t = el('table'); const h = el('tr'); ['Received', 'Ref', 'Group', 'Tool (server)', 'Verdict', 'Suggested', 'Final diagnosis', 'Confirmed by', 'Comment', 'Role', 'Status'].forEach(x => h.appendChild(el('th', x))); t.appendChild(h);
+  j.items.forEach(it => {
+    const tr = el('tr');
+    [it.received_at.slice(0, 16).replace('T', ' '), it.id.slice(0, 8), it.patient_group, (it.server_pattern_id || '') + (it.server_agrees === 0 ? ' (client differed)' : ''),
+     it.agree ? 'Agree' : 'Disagree', it.suggested_pattern_id, it.final_diagnosis, it.confirmed_by, it.comment, it.reviewer_role, it.status + (it.current_build ? '' : ' · older build')]
+      .forEach(x => tr.appendChild(el('td', x === null || x === undefined ? '—' : String(x))));
+    t.appendChild(tr);
+  });
+  view.appendChild(t);
+}
+</script>
+</body>
+</html>
