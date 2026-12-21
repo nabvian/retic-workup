@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Reticulocyte & Anemia Workup"
+version: 1.0.0
+date-released: 2026-12-20
+license: Apache-2.0
+authors:
+  - name: "DAS Holding"
+repository-code: "https://github.com/nabvian/retic-workup"
+abstract: "Open-source calculation aid for reticulocyte indices (CRC, RPI, ARC, Mentzer, Sehgal) and WHO 2024 anemia grading, using the laboratory's own reference ranges."
+keywords: [reticulocyte, anemia, hematology, RPI, clinical calculator]

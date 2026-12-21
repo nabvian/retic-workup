@@ -1,0 +1,13 @@
+Reticulocyte & Anemia Workup
+Copyright 2026 DAS Holding
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+dist/vendor/ contains, unmodified:
+  pdf.js (Mozilla Foundation and contributors), Apache License 2.0
+  Tesseract.js, Tesseract.js-core and the eng language data (Tesseract.js and Tesseract OCR contributors), Apache License 2.0
+Their licence files are next to them in dist/vendor/.
+
+Clinical thresholds are taken from the published sources listed in SOURCES.md; those
+publications remain the property of their authors and publishers. Feedback data submitted
+through the calculator is not part of this product and is not licensed under Apache-2.0.

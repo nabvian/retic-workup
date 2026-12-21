@@ -1,0 +1,20 @@
+{
+  "name": "retic-workup",
+  "version": "1.0.0",
+  "description": "Reticulocyte & Anemia Workup: open-source calculation aid for clinicians. Reads lab reports, uses the lab's own units and reference ranges.",
+  "license": "Apache-2.0",
+  "private": true,
+  "scripts": {
+    "build": "node calculator/build.mjs",
+    "test": "node calculator/build.mjs && node tests/engine.test.mjs && node tests/legacy-parity.test.cjs && node tests/report-parser.test.mjs && node tests/page.test.cjs && node tests/report-flow.test.cjs && node tests/signoff-page.test.cjs",
+    "test:server": "cd server && npm test",
+    "vectors": "node tools/make-vectors.mjs"
+  },
+  "devDependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "jsdom": "^24.1.3",
+    "pdfjs-dist": "^5.7.284",
+    "tesseract.js": "^6.0.1",
+    "tesseract.js-core": "^6.1.2"
+  }
+}
