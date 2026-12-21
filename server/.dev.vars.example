@@ -1,0 +1,8 @@
+# Copy to .dev.vars for LOCAL testing only (npx wrangler dev). Never deploy these values.
+ENVIRONMENT=dev
+DEV_ADMIN_EMAIL=admin@test.local
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+IP_SALT=any-random-string
+SIGNING_KEY_JWK=<paste a TEST private key from: node scripts/gen-keys.mjs>
+PUBLIC_KEY_JWK=<paste the matching public key>
+# In dev, use the Turnstile token DEV-TURNSTILE-PASS; the email code and identity link are returned in API responses.
