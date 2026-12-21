@@ -1,0 +1,19 @@
+name: Threshold change
+description: Propose changing a number or rule in engine/thresholds.json.
+labels: [clinical, threshold]
+body:
+  - type: input
+    id: rule
+    attributes: { label: "Rule or range (key in thresholds.json)", placeholder: "e.g. rules.arcSevereBelow" }
+    validations: { required: true }
+  - type: input
+    id: values
+    attributes: { label: "Current value → proposed value", placeholder: "20 → 60 x10^9/L for automated counts" }
+    validations: { required: true }
+  - type: textarea
+    id: source
+    attributes: { label: "Source and the exact passage or table it comes from" }
+    validations: { required: true }
+  - type: textarea
+    id: effect
+    attributes: { label: "Which results would change, and is that safer?" }

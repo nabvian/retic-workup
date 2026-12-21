@@ -1,0 +1,30 @@
+name: Clinical disagreement
+description: The tool gave a result you disagree with for a real or realistic case.
+labels: [clinical]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not include patient identifiers**: no names, initials, ID or hospital numbers, dates of birth, exact dates or locations.
+        Use "Copy summary" on the calculator page and paste it below; it contains only values, ranges and the result.
+  - type: textarea
+    id: summary
+    attributes: { label: "Copied summary from the calculator", description: "Includes the build fingerprint, values, ranges and their source, and the pattern.", render: "text" }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: "What did you expect, and why?", description: "Final diagnosis if known, how it was confirmed (iron studies, HPLC, marrow, response to treatment), and the rule you think is wrong." }
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes: { label: "Source (guideline, paper, or your lab's validated interval)", placeholder: "e.g. BSH 2016 Table I; doi:..." }
+  - type: dropdown
+    id: role
+    attributes: { label: "Your role", options: ["Hematologist", "Pathologist / lab physician", "Physician", "Pediatrician", "Obstetrician", "Resident / trainee", "Lab scientist", "Other"] }
+  - type: checkboxes
+    id: noid
+    attributes:
+      label: Confirmation
+      options:
+        - label: This issue contains no patient-identifiable information.
+          required: true
