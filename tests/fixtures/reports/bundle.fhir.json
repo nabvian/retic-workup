@@ -1,0 +1,8 @@
+{"resourceType":"Bundle","type":"collection","entry":[
+ {"resource":{"resourceType":"Patient","gender":"male","birthDate":"2016-05-01"}},
+ {"resource":{"resourceType":"Observation","effectiveDateTime":"2026-12-10","code":{"coding":[{"system":"http://loinc.org","code":"718-7","display":"Hemoglobin"}]},"valueQuantity":{"value":96,"unit":"g/L","code":"g/L"},"referenceRange":[{"low":{"value":115},"high":{"value":155}}]}},
+ {"resource":{"resourceType":"Observation","code":{"coding":[{"system":"http://loinc.org","code":"4544-3"}],"text":"Hematocrit"},"valueQuantity":{"value":0.294,"unit":"L/L","code":"L/L"},"referenceRange":[{"low":{"value":0.35},"high":{"value":0.45}}]}},
+ {"resource":{"resourceType":"Observation","code":{"coding":[{"system":"http://loinc.org","code":"787-2"}]},"valueQuantity":{"value":70,"unit":"fL","code":"fL"},"referenceRange":[{"low":{"value":77},"high":{"value":95}}]}},
+ {"resource":{"resourceType":"Observation","code":{"coding":[{"system":"http://loinc.org","code":"4679-7"}]},"valueQuantity":{"value":1.1,"unit":"%","code":"%"}}},
+ {"resource":{"resourceType":"Observation","code":{"text":"Platelet count"},"valueQuantity":{"value":210,"unit":"10*9/L","code":"10*9/L"}}}
+]}

@@ -1,0 +1,19 @@
+DEMO DIAGNOSTICS (SYNTHETIC TEST REPORT - NOT A REAL PATIENT)
+Patient Name : Mrs. TEST PATIENT              Age/Sex : 34 Y / F
+Ref. By      : Dr. Demo                       Lab No  : 000000
+COMPLETE BLOOD COUNT WITH RETICULOCYTES
+Test                          Result     Unit          Biological Ref. Interval
+Haemoglobin (Hb)              8.8   L    gm/dl         12.0 - 15.0
+Total RBC Count               3.61  L    mill/cumm     3.8 - 4.8
+Packed Cell Volume (PCV)      26.0  L    %             36 - 46
+MCV                           72.0  L    fL            83 - 101
+MCH                           24.4  L    pg            27 - 32
+MCHC                          33.8       g/dL          31.5 - 34.5
+RDW-CV                        17.8  H    %             11.6 - 14.0
+RDW-SD                        45.0       fL            39 - 46
+Total Leucocyte Count (TLC)   6500       /cumm         4000 - 10000
+Platelet Count                1.5        lakhs/cumm    1.5 - 4.1
+Reticulocyte Count            2.2        %             0.5 - 2.5
+Ret-He                        20.5  L    pg            28.0 - 36.0
+IRF                           10.5       %             2.3 - 13.4
+HbA2 (by HPLC)                2.4        %             2.0 - 3.3

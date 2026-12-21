@@ -1,0 +1,12 @@
+MSH|^~\&|LIS|DEMO|EMR|DEMO|20261215083000||ORU^R01|MSG0001|P|2.5.1
+PID|1||TEST^^^DEMO||TEST^PATIENT||19920310|F
+OBR|1|||58410-2^CBC panel^LN|||20261215080000
+OBX|1|NM|718-7^Hemoglobin^LN||8.8|g/dL|12.0-15.5|L|||F
+OBX|2|NM|4544-3^Hematocrit^LN||26.0|%|35.5-44.9|L|||F
+OBX|3|NM|789-8^Erythrocytes^LN||3.61|10*6/uL|3.92-5.13|L|||F
+OBX|4|NM|787-2^MCV^LN||72|fL|78.2-97.9|L|||F
+OBX|5|NM|17849-1^Reticulocytes/100 RBC^LN||2.2|%|0.60-2.71||||F
+OBX|6|NM|60474-4^Reticulocytes #^LN||79.4|10*3/uL|30-100||||F
+OBX|7|NM|71694-2^Reticulocyte hemoglobin^LN||20.5|pg|28-36|L|||F
+OBX|8|NM|777-3^Platelets^LN||150|10*3/uL|157-371|L|||F
+OBX|9|NM|6690-2^Leukocytes^LN||6.5|10*3/uL|3.4-9.6||||F

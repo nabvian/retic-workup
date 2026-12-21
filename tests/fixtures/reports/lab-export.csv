@@ -1,0 +1,7 @@
+Test,Result,Units,Reference Range,Flag
+Hemoglobin,8.8,g/dL,12.0 - 15.5,L
+Hematocrit,26.0,%,35.5 - 44.9,L
+MCV,72,fL,78.2 - 97.9,L
+RBC,3.61,x10^12/L,3.92 - 5.13,L
+Reticulocyte %,2.2,%,0.6 - 2.7,
+"Platelet count","1,50,000",/cumm,"1,50,000 - 4,10,000",

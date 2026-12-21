@@ -1,0 +1,11 @@
+SYNTHETIC TEST REPORT
+Sex: Female    Age: 52 years
+Hemoglobin            8.8   L   12.0-15.5 g/dL
+Hematocrit            26.0  L   34.9-44.5 %
+RBC                   3.61  L   3.92-5.13 x10E6/uL
+MCV                   72    L   79-97 fL
+MCHC                  33.8      31.5-35.7 g/dL
+WBC                   6.5       3.4-10.8 x10E3/uL
+Platelets             150       150-450 x10E3/uL
+Retic Count           2.2       0.6-2.6 %
+Absolute Retic        79.4      25-90 x10E3/uL

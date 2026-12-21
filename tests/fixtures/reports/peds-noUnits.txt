@@ -1,0 +1,5 @@
+SYNTHETIC PAEDIATRIC REPORT  Age: 3 Years   Sex: Male
+Hb 9.6     Hct 29.4    MCV 70     RBC 4.2
+Retic 1.1
+Platelets 210000
+WBC 9800
