@@ -1,0 +1,12 @@
+# Changes to these paths need the owner's review (enable "Require review from Code Owners" in branch protection).
+# Add clinical reviewers to /engine/ as they join.
+/engine/                    @nabvian
+/tests/test-vectors.json    @nabvian
+/calculator/                @nabvian
+/dist/                      @nabvian
+/server/                    @nabvian
+/scripts/                   @nabvian
+/anchors/public-key.jwk     @nabvian
+/FEEDBACK_TERMS.md          @nabvian
+/PRIVACY.md                 @nabvian
+/.github/                   @nabvian
