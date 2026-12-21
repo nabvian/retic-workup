@@ -1,0 +1,206 @@
+{
+  "schema": "retic-workup-thresholds/1",
+  "version": "1.0.0",
+  "notes": "Every number the engine uses. kind: definition = published diagnostic definition; method = part of a published formula; tool_convention = a choice made by this tool (open for review); fallback_range = used ONLY when the lab has not entered its own reference interval; plausibility = data-entry sanity bounds. Your lab's own reference intervals always take precedence over fallback_range values.",
+  "groups": {
+    "female": { "label": "Adult female, not pregnant (15 y and over)", "whoHbCutoff": 12, "whoModerateBelow": 11, "whoSevereBelow": 8, "crcNormHct": 42 },
+    "male": { "label": "Adult male (15 y and over)", "whoHbCutoff": 13, "whoModerateBelow": 11, "whoSevereBelow": 8, "crcNormHct": 45 },
+    "preg1": { "label": "Pregnant, 1st trimester (up to 13 weeks)", "whoHbCutoff": 11, "whoModerateBelow": 10, "whoSevereBelow": 7, "crcNormHct": 38 },
+    "preg2": { "label": "Pregnant, 2nd trimester (14 to 27 weeks)", "whoHbCutoff": 10.5, "whoModerateBelow": 9.5, "whoSevereBelow": 7, "crcNormHct": 37 },
+    "preg3": { "label": "Pregnant, 3rd trimester (28 weeks and over)", "whoHbCutoff": 11, "whoModerateBelow": 10, "whoSevereBelow": 7, "crcNormHct": 38 },
+    "adol": { "label": "Adolescent (12 to 14 y)", "whoHbCutoff": 12, "whoModerateBelow": 11, "whoSevereBelow": 8, "crcNormHct": 41 },
+    "child": { "label": "Child (5 to 11 y)", "whoHbCutoff": 11.5, "whoModerateBelow": 11, "whoSevereBelow": 8, "crcNormHct": 40 },
+    "peds2459": { "label": "Child (24 to 59 months)", "whoHbCutoff": 11, "whoModerateBelow": 10, "whoSevereBelow": 7, "crcNormHct": 38 },
+    "peds623": { "label": "Child (6 to 23 months)", "whoHbCutoff": 10.5, "whoModerateBelow": 9.5, "whoSevereBelow": 7, "crcNormHct": 34 },
+    "infant": { "label": "Infant under 6 months (not supported)", "unsupported": true, "whoHbCutoff": null, "whoModerateBelow": null, "whoSevereBelow": null, "crcNormHct": null }
+  },
+  "groupsSource": "who2024",
+  "groupsKind": "definition",
+  "crcNormHctKind": "tool_convention",
+  "crcNormHctNote": "Group-specific normal Hct used only when 'group-adjusted CRC' is selected. The default CRC uses 45%.",
+  "parameters": {
+    "hb": { "label": "Hemoglobin", "unit": "g/dL", "use": "Anemia flag (below lab lower limit, by default)" },
+    "hct": { "label": "Hematocrit", "unit": "%", "use": "Low-Hct-with-normal-Hb verify flag; CRC; maturation factor" },
+    "rbc": { "label": "RBC count", "unit": "x10^6/uL", "use": "Upper limit used in the thalassemia-trait callout" },
+    "mcv": { "label": "MCV", "unit": "fL", "use": "Microcytic below lower limit, macrocytic above upper limit" },
+    "retic": { "label": "Reticulocytes", "unit": "%", "use": "Shown against lab range; enters CRC, RPI and ARC" },
+    "arc": { "label": "Absolute retic count", "unit": "x10^9/L", "use": "Reticulocytosis without anemia above upper limit" },
+    "rethe": { "label": "Ret-He", "unit": "pg", "use": "Iron-restricted erythropoiesis below lower limit" },
+    "irf": { "label": "IRF", "unit": "%", "use": "Raised immature fraction above upper limit" },
+    "rdw": { "label": "RDW-CV", "unit": "%", "use": "Raised above upper limit (mixed population, iron deficiency)" },
+    "wbc": { "label": "WBC", "unit": "x10^9/L", "use": "Leukopenia below lower limit (bi/pancytopenia)" },
+    "plt": { "label": "Platelets", "unit": "x10^9/L", "use": "Thrombocytopenia below lower limit (bi/pancytopenia)" }
+  },
+  "fallbackRanges": {
+    "kind": "fallback_range",
+    "warning": "Generic values. Replace with your laboratory's own reference intervals; reports list every range that came from here.",
+    "common": {
+      "mcv": {
+        "range": [80, 100],
+        "source": "who2024",
+        "note": "Generic adult MCV interval; children have lower limits."
+      },
+      "retic": {
+        "range": [0.5, 2.5],
+        "source": "textbook_generic"
+      },
+      "arc": {
+        "range": [25, 100],
+        "source": "textbook_generic"
+      },
+      "rethe": {
+        "range": [28, null],
+        "source": "tool_convention",
+        "note": "Analyzer-specific (Sysmex Ret-He). Lower limit used as the iron-restriction cutoff. 28 pg is a commonly used cutoff; Brugnara 2006 reported 27.2 pg in dialysis patients. Use your laboratory's value."
+      },
+      "irf": {
+        "range": [null, 14],
+        "source": "tool_convention",
+        "note": "Analyzer-specific. Upper limit used as 'raised IRF'."
+      },
+      "rdw": {
+        "range": [11.5, 14.5],
+        "source": "textbook_generic",
+        "note": "Analyzer-specific."
+      },
+      "wbc": {
+        "range": [4, 11],
+        "source": "textbook_generic",
+        "note": "Adult interval. Pediatric lower limits are higher."
+      },
+      "plt": {
+        "range": [150, 450],
+        "source": "textbook_generic"
+      }
+    },
+    "byGroup": {
+      "female": {
+        "hb": [12, 15.5],
+        "hct": [36, 46],
+        "rbc": [3.8, 5]
+      },
+      "male": {
+        "hb": [13, 17],
+        "hct": [39, 50],
+        "rbc": [4.4, 5.6]
+      },
+      "preg1": {
+        "hb": [11, 14.5],
+        "hct": [33, 44],
+        "rbc": [3.5, 4.6]
+      },
+      "preg2": {
+        "hb": [10.5, 14],
+        "hct": [32, 42],
+        "rbc": [3.4, 4.5]
+      },
+      "preg3": {
+        "hb": [11, 14.5],
+        "hct": [33, 44],
+        "rbc": [3.5, 4.6]
+      },
+      "adol": {
+        "hb": [12, 16],
+        "hct": [36, 46],
+        "rbc": [4.1, 5.3]
+      },
+      "child": {
+        "hb": [11.5, 15.5],
+        "hct": [34, 44],
+        "rbc": [4, 5.2]
+      },
+      "peds2459": {
+        "hb": [11, 14],
+        "hct": [33, 41],
+        "rbc": [3.9, 5.1]
+      },
+      "peds623": {
+        "hb": [10.5, 12.7],
+        "hct": [30.8, 37.9],
+        "rbc": [3.97, 5.07]
+      },
+      "infant": {
+        "hb": [null, null],
+        "hct": [null, null],
+        "rbc": [null, null]
+      }
+    },
+    "byGroupSource": "Hb lower limits equal the WHO 2024 cutoffs; upper limits, Hct and RBC are generic textbook intervals."
+  },
+  "rules": {
+    "rpiHypoBelow": { "value": 2, "unit": "", "kind": "tool_convention", "source": "hillman1969", "note": "RPI below this = hypoproliferative. Many texts use 2 to 3 as 'adequate'." },
+    "rpiRegenAtLeast": { "value": 2.5, "unit": "", "kind": "tool_convention", "source": "hillman1969", "note": "RPI at or above this = regenerative. 2.0 to 2.49 = borderline." },
+    "arcRegenAtLeast": { "value": 110, "unit": "x10^9/L", "kind": "tool_convention", "note": "Regenerative by ARC when RPI is at least rpiHypoBelow." },
+    "arcSevereBelow": {
+      "value": 20,
+      "unit": "x10^9/L",
+      "kind": "definition",
+      "source": "killick2016",
+      "note": "Camitta-based severe aplastic anaemia criterion as given by BSH 2016 (reticulocytes below 20 x10^9/L). The same guideline gives below 60 x10^9/L for automated counts (Rovo 2013). OPEN FOR REVIEW: analyzer ARC is an automated count."
+    },
+    "irfSevereBelow": { "value": 3, "unit": "%", "kind": "tool_convention", "note": "With ARC below arcSevereBelow, IRF below this (if reported) supports severe reticulocytopenia." },
+    "standardCrcHct": { "value": 45, "unit": "%", "kind": "method", "source": "hillman1969" },
+    "maturation": {
+      "kind": "method",
+      "source": "hillman1969",
+      "anchors": [[45, 1], [35, 1.5], [25, 2], [15, 2.5]],
+      "formula": "max(1.0, min(2.5, 1.0 + 0.05 x (45 - Hct)))",
+      "bands": [[40, 1], [30, 1.5], [20, 2], [0, 2.5]],
+      "note": "Continuous linear interpolation through the published anchor points is primary; the banded table is shown for comparison."
+    },
+    "impliedMchcMin": { "value": 26.5, "unit": "g/dL", "kind": "plausibility", "source": "zandecki2007", "note": "Implied MCHC = Hb / Hct x 100. Outside the window, interpretation is withheld (pre-analytical check)." },
+    "impliedMchcMax": { "value": 37.5, "unit": "g/dL", "kind": "plausibility", "source": "zandecki2007" },
+    "mentzerBelow": { "value": 13, "unit": "", "kind": "definition", "source": "mentzer1973", "note": "MCV / RBC below 13 favours thalassemia trait." },
+    "sehgalBelow": { "value": 972, "unit": "", "kind": "definition", "source": "sehgal2015", "note": "MCV^2 / RBC below 972 favours thalassemia trait." },
+    "hba2Above": { "value": 3.5, "unit": "%", "kind": "definition", "source": "ryan2010", "note": "Shown as advice text only." },
+    "criticalHbBelow": { "value": 5, "unit": "g/dL", "kind": "tool_convention", "note": "Tool alert, not a WHO grade." },
+    "criticalHctBelow": { "value": 15, "unit": "%", "kind": "tool_convention" },
+    "postTreatmentMcvBelow": { "value": 86, "unit": "fL", "kind": "tool_convention", "note": "High IRF + replete Ret-He + MCV below this = early response to treatment." },
+    "nearThresholdMargin": { "value": 0.2, "unit": "", "kind": "tool_convention", "note": "RPI within this of a cutoff triggers the 'near threshold' callout." },
+    "ferritinLowTool": { "value": 30, "unit": "ng/mL", "kind": "tool_convention", "source": "who2020", "note": "Advice text only. WHO 2020: below 12 ug/L (children under 5 y) or 15 ug/L (5 y and over) in apparently healthy individuals; below 30 ug/L (children) or 70 ug/L (adults) with infection or inflammation." },
+    "tsatLow": { "value": 20, "unit": "%", "kind": "definition", "source": "camaschella2015", "note": "Advice text only." }
+  },
+  "pitfallTriggers": {
+    "ferritinAcutePhase": { "rpiBelow": 2.2, "kind": "tool_convention" },
+    "thalTrait": { "mentzerBelow": 14, "kind": "tool_convention", "note": "Wider than the Mentzer cutoff on purpose, so the pitfall shows near the boundary." },
+    "transfusionSepsis": { "rpiBelow": 1.5, "kind": "tool_convention" },
+    "earlyTreatment": { "rpiBelow": 2.5, "kind": "tool_convention" }
+  },
+  "plausibility": {
+    "kind": "plausibility",
+    "hb": [1.2, 26],
+    "hct": [4, 78],
+    "mcv": [38, 165],
+    "retic": [0.05, 65],
+    "rbc": [0.2, 11],
+    "rethe": [8, 55],
+    "irf": [0, 85],
+    "wbc": [0.1, 500],
+    "plt": [1, 3000],
+    "rdw": [8, 40]
+  },
+  "units": { "pgToFmol": 0.06206, "note": "Ret-He: 1 pg = 0.06206 fmol (monomeric Hb, 16,114.5 Da). Hb: g/L = g/dL x 10. Hct: L/L = % / 100." },
+  "sources": {
+    "who2024": { "short": "WHO 2024", "citation": "World Health Organization. Guideline on haemoglobin cutoffs to define anaemia in individuals and populations. Geneva: WHO; 2024. ISBN 9789240088542.", "url": "https://www.who.int/publications/i/item/9789240088542" },
+    "who2020": { "short": "WHO 2020", "citation": "World Health Organization. WHO guideline on use of ferritin concentrations to assess iron status in individuals and populations. Geneva: WHO; 2020. ISBN 9789240000124.", "url": "https://www.who.int/publications/i/item/9789240000124" },
+    "hillman1969": { "short": "Hillman 1969", "citation": "Hillman RS. Characteristics of marrow production and reticulocyte maturation in normal man in response to anemia. J Clin Invest. 1969;48(3):443-53.", "url": "https://pubmed.ncbi.nlm.nih.gov/5773082/" },
+    "mentzer1973": { "short": "Mentzer 1973", "citation": "Mentzer WC Jr. Differentiation of iron deficiency from thalassaemia trait. Lancet. 1973;1(7808):882.", "url": "https://pubmed.ncbi.nlm.nih.gov/4123424/" },
+    "sehgal2015": {
+      "short": "Sehgal 2015",
+      "citation": "Sehgal K, Mansukhani P, Dadu T, Irani M, Khodaiji S. Sehgal index: a new index and its comparison with other complete blood count-based indices for screening of beta thalassemia trait in a tertiary care hospital. Indian J Pathol Microbiol. 2015;58(3):310-5.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/26275252/"
+    },
+    "killick2016": { "short": "BSH 2016 (Killick)", "citation": "Killick SB, Bown N, Cavenagh J, et al. Guidelines for the diagnosis and management of adult aplastic anaemia. Br J Haematol. 2016;172(2):187-207.", "url": "https://pubmed.ncbi.nlm.nih.gov/26568159/" },
+    "brugnara2006": { "short": "Brugnara 2006", "citation": "Brugnara C, Schiller B, Moran J. Reticulocyte hemoglobin equivalent (Ret He) and assessment of iron-deficient states. Clin Lab Haematol. 2006;28(5):303-8.", "url": "https://pubmed.ncbi.nlm.nih.gov/16999719/" },
+    "buttarello2008": { "short": "Buttarello & Plebani 2008", "citation": "Buttarello M, Plebani M. Automated blood cell counts: state of the art. Am J Clin Pathol. 2008;130(1):104-16.", "url": "https://pubmed.ncbi.nlm.nih.gov/18550479/" },
+    "camaschella2015": { "short": "Camaschella 2015", "citation": "Camaschella C. Iron-deficiency anemia. N Engl J Med. 2015;372(19):1832-43.", "url": "https://pubmed.ncbi.nlm.nih.gov/25946282/" },
+    "zandecki2007": {
+      "short": "Zandecki 2007",
+      "citation": "Zandecki M, Genevieve F, Gerard J, Godon A. Spurious counts and spurious results on haematology analysers: a review. Part II: white blood cells, red blood cells, haemoglobin, red cell indices and reticulocytes. Int J Lab Hematol. 2007;29(1):21-41.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17224005/"
+    },
+    "ryan2010": { "short": "BSH 2010 (Ryan)", "citation": "Ryan K, Bain BJ, Worthington D, et al. Significant haemoglobinopathies: guidelines for screening and diagnosis. Br J Haematol. 2010;149(1):35-49.", "url": "https://pubmed.ncbi.nlm.nih.gov/20067565/" },
+    "textbook_generic": { "short": "Generic textbook interval", "citation": "Generic adult reference interval used as a fallback only. Replace with your laboratory's interval.", "url": "" },
+    "tool_convention": { "short": "Tool convention", "citation": "A choice made by this tool, open for clinical review (see the 'Threshold change' issue template).", "url": "" }
+  }
+}
