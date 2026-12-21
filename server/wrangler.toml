@@ -11,7 +11,7 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "retic-workup"
-database_id = "REPLACE_WITH_YOUR_D1_ID"      # printed by: npx wrangler d1 create retic-workup
+database_id = "25e09211-4ec6-450b-a5fe-cc038b7faf85"
 
 # Re-signs the registry daily so a stale (replayed) copy expires on its own.
 [triggers]
@@ -24,8 +24,8 @@ ACCESS_TEAM_DOMAIN = "YOURTEAM.cloudflareaccess.com"        # Zero Trust > Setti
 ACCESS_AUD = "REPLACE_WITH_ACCESS_APPLICATION_AUD_TAG"      # Access application > Overview > Audience (AUD) tag
 ADMIN_EMAILS = "you@yourdomain.com"                          # comma-separated allow-list of approvers
 ALLOWED_ORIGINS = "https://nabvian.github.io"                # GitHub Pages origin (no repo path)
-PUBLIC_API_URL = "https://retic-workup.YOURSUBDOMAIN.workers.dev"   # used in identity-confirmation links
-CURRENT_BUILD_HASH = ""                                      # contents of ../dist/BUILD_HASH (sign-offs for other builds are rejected; feedback is marked current/not current)
+PUBLIC_API_URL = "https://retic-workup.nabvian.workers.dev"   # used in identity-confirmation links
+CURRENT_BUILD_HASH = "9e3d9cf8bb0c9ae6cb82940e04c057ec03d2ade7c41927261e8564dd6b4ba11d"                                      # contents of ../dist/BUILD_HASH (sign-offs for other builds are rejected; feedback is marked current/not current)
 FEEDBACK_TURNSTILE = "on"                                    # "off" only for local testing
 PUBLIC_KEY_JWK = ""                                          # public JWK JSON printed by scripts/gen-keys.mjs
 REQUIRE_INSTITUTIONAL_EMAIL = "false"                        # "true" refuses gmail/yahoo/etc. at submission
