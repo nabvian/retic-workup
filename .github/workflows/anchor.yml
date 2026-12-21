@@ -1,0 +1,48 @@
+# Daily: fetch the Worker's signed audit head, check that every earlier anchor still matches, and commit a new
+# anchor line to the dedicated "audit-anchors" branch (main stays PR-only). A failed run (GitHub emails you) means
+# the database history changed after it was anchored.
+# Needs repository variable API_BASE (Settings > Secrets and variables > Actions > Variables), e.g.
+# https://retic-workup.YOURSUBDOMAIN.workers.dev
+name: Anchor audit log
+on:
+  schedule:
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: anchor
+  cancel-in-progress: false
+jobs:
+  anchor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4          # main: scripts + pinned public key
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Load existing anchors from the audit-anchors branch
+        run: |
+          mkdir -p anchors
+          if git fetch --depth=1 origin audit-anchors 2>/dev/null; then
+            git show FETCH_HEAD:anchors/audit-anchors.jsonl > anchors/audit-anchors.jsonl 2>/dev/null || true
+            echo "HAS_BRANCH=1" >> "$GITHUB_ENV"
+          fi
+      - name: Verify and anchor
+        env:
+          API_BASE: ${{ vars.API_BASE }}
+        run: node scripts/anchor-audit.mjs
+      - name: Commit anchor to audit-anchors
+        run: |
+          cp anchors/audit-anchors.jsonl "$RUNNER_TEMP/a.jsonl"
+          git config user.name "audit-anchor[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "${HAS_BRANCH:-0}" = "1" ]; then
+            git checkout -B audit-anchors FETCH_HEAD
+          else
+            git checkout --orphan audit-anchors
+            git rm -rf --cached . > /dev/null
+          fi
+          mkdir -p anchors && cp "$RUNNER_TEMP/a.jsonl" anchors/audit-anchors.jsonl
+          git add anchors/audit-anchors.jsonl
+          git commit -m "Audit anchor $(date -u +%Y-%m-%dT%H:%MZ)" || echo "Nothing to commit"
+          git push origin audit-anchors

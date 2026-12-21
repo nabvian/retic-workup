@@ -1,0 +1,24 @@
+# Every push and pull request: rebuild, check dist/ is committed up to date, run all tests, release check.
+name: Checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - name: Build and test calculator (engine, vectors, v0.1.0 parity, page)
+        run: npm test
+      - name: dist/ must match the source (rebuild and commit if this fails)
+        run: git diff --exit-code -- dist/
+      - name: Server tests (sign-off + feedback)
+        run: node tests/signoff.test.mjs && node tests/feedback.test.mjs
+        working-directory: server
+      - name: Release check
+        run: node scripts/check-release.mjs

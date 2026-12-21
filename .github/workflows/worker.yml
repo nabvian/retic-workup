@@ -1,0 +1,29 @@
+# Deploys the Worker API (sign-off registry + feedback) to Cloudflare.
+# Uses the "production" environment: add yourself as a required reviewer (Settings > Environments) so every
+# deploy needs an explicit approval. Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as environment secrets.
+# Signing key, Turnstile, email and IP-salt secrets are NOT stored in GitHub; set them once with `wrangler secret put`.
+name: Deploy Worker to Cloudflare
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', 'engine/**', '.github/workflows/worker.yml']
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund && node calculator/build.mjs
+      - name: Server tests
+        run: node tests/signoff.test.mjs && node tests/feedback.test.mjs
+        working-directory: server
+      - name: Release check (fingerprint, key pin, no placeholders)
+        run: node scripts/check-release.mjs --deploy
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: server
