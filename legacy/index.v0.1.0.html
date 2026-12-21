@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reticulocyte &amp; Anemia Workup — v0.1.0</title>
+  <!-- ===================================================================== -->
+  <!-- ZERO EXTERNAL CDN DEPENDENCIES: 100% SELF-CONTAINED COMPILED CSS      -->
+  <!-- Works completely offline (navigator.onLine === false) with zero       -->
+  <!-- external scripts, stylesheets, or web font network requests.          -->
+  <!-- ===================================================================== -->
+  <style>
+    :root {
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+      --bg-page: #f6f7f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f9fafb;
+      --bg-muted: #eef0f3;
+      --bg-input: #ffffff;
+      --bg-code: #f9fafb;
+
+      --text-main: #111827;
+      --text-secondary: #374151;
+      --text-muted: #6b7280;
+      --text-faint: #9ca3af;
+      --text-code: #1f2937;
+
+      --border-light: #e5e7eb;
+      --border-strong: #d1d5db;
+      --border-focus: #1f4e79;
+
+      --primary: #1f4e79;
+      --primary-hover: #163a5c;
+      --primary-soft: #eef3f8;
+      --primary-text: #1f4e79;
+      --primary-border: #c7d6e6;
+
+      /* Semantic tones: used only for clinical status, never for decoration */
+      --emerald-bg: #f0f7f3;  --emerald-border: #cfe5d8; --emerald-text: #1e6b45; --emerald-badge: #2f855a;
+      --amber-bg: #fdf8ef;    --amber-border: #efdcb6;   --amber-text: #8a5a12;   --amber-badge: #b7791f;
+      --rose-bg: #fcf3f2;     --rose-border: #f0cfcb;    --rose-text: #9b2c2c;    --rose-badge: #b83232;
+      --purple-bg: #f4f5f7;   --purple-border: #d9dce1;  --purple-text: #374151;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --shadow-sm: none;
+      --shadow-md: none;
+    }
+
+    html.dark {
+      --bg-page: #0e1116;
+      --bg-card: #151a21;
+      --bg-subtle: #1a2029;
+      --bg-muted: #222a35;
+      --bg-input: #10141a;
+      --bg-code: #10141a;
+
+      --text-main: #e6e8eb;
+      --text-secondary: #c4c9d1;
+      --text-muted: #8b93a0;
+      --text-faint: #6b7380;
+      --text-code: #d8dce2;
+
+      --border-light: #252d38;
+      --border-strong: #323b48;
+      --border-focus: #7fa8d1;
+
+      --primary: #7fa8d1;
+      --primary-hover: #a3c1df;
+      --primary-soft: rgba(127, 168, 209, 0.12);
+      --primary-text: #9dbde0;
+      --primary-border: #2f4a66;
+
+      --emerald-bg: rgba(72, 160, 112, 0.10); --emerald-border: #2a4a3a; --emerald-text: #8fd0ad; --emerald-badge: #5fb88a;
+      --amber-bg: rgba(214, 158, 46, 0.10);   --amber-border: #4d3e22;   --amber-text: #e3bd72;   --amber-badge: #d69e2e;
+      --rose-bg: rgba(220, 90, 90, 0.10);     --rose-border: #4f2c2c;    --rose-text: #f0a3a3;    --rose-badge: #e06a6a;
+      --purple-bg: rgba(160, 170, 185, 0.08); --purple-border: #323b48;  --purple-text: #c4c9d1;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      background: var(--bg-page);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+      font-feature-settings: "tnum" 1, "cv11" 1;
+    }
+    a { color: var(--primary-text); }
+    strong { font-weight: 600; }
+    .hidden { display: none !important; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+    .mono { font-family: var(--font-mono); }
+    .muted { color: var(--text-muted); }
+    .small { font-size: 12px; }
+    .eyebrow { font-size: 12px; font-weight: 600; color: var(--text-muted); margin: 0 0 10px; }
+
+    /* ---------- Header ---------- */
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-light);
+    }
+    .header-main {
+      max-width: 1240px; margin: 0 auto; padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .brand-title { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+    .brand-title .version { font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--text-muted); margin-left: 8px; }
+    .brand-subtitle { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
+    .brand-subtitle .status-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; background: #34d399; margin-right: 6px; vertical-align: 1px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    .context-strip { border-top: 1px solid var(--border-light); background: var(--bg-card); }
+    .context-grid {
+      max-width: 1240px; margin: 0 auto; padding: 10px 24px 12px;
+      display: grid; grid-template-columns: 1.2fr 1.2fr 1fr 1fr; gap: 16px; align-items: end;
+    }
+    @media (max-width: 980px) { .context-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .context-grid { grid-template-columns: 1fr; } }
+
+    .control-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .control-label {
+      font-size: 12px; font-weight: 500; color: var(--text-muted);
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    }
+    .control-label .hint { font-family: var(--font-mono); font-size: 11px; color: var(--text-faint); }
+
+    .select-input {
+      width: 100%; height: 34px; padding: 0 10px;
+      font: inherit; font-size: 13px; color: var(--text-main);
+      background: var(--bg-input); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+      outline: none; transition: border-color .12s;
+    }
+    textarea.select-input { height: auto; padding: 8px 10px; }
+    .select-input:focus, .lab-number-input:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px var(--primary-soft); }
+
+    .segmented { display: flex; border: 1px solid var(--border-strong); border-radius: var(--radius-md); overflow: hidden; height: 34px; }
+    .seg-btn {
+      flex: 1; border: 0; background: var(--bg-input); color: var(--text-secondary);
+      font: inherit; font-size: 12.5px; cursor: pointer; padding: 0 8px; white-space: nowrap;
+    }
+    .seg-btn + .seg-btn { border-left: 1px solid var(--border-strong); }
+    .seg-btn.active { background: var(--primary-soft); color: var(--primary-text); font-weight: 600; }
+
+    /* ---------- Buttons & links ---------- */
+    .btn-primary, .btn-secondary, .btn-ghost {
+      font: inherit; font-size: 13px; height: 32px; padding: 0 12px; border-radius: var(--radius-md);
+      cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; border: 1px solid var(--primary); font-weight: 500; }
+    html.dark .btn-primary { color: #0e1116; }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-secondary { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-strong); }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+    .btn-ghost { background: transparent; color: var(--text-secondary); border: 1px solid transparent; }
+    .btn-ghost:hover { background: var(--bg-muted); }
+    .btn-link {
+      background: none; border: 0; padding: 0; font: inherit; font-size: 12px;
+      color: var(--primary-text); cursor: pointer;
+    }
+    .btn-link:hover, .cite-link:hover { text-decoration: underline; }
+    .cite-link { font-size: 12px; color: var(--primary-text); text-decoration: none; white-space: nowrap; margin-right: 8px; }
+    .cite-link:last-child { margin-right: 0; }
+
+    /* ---------- Badges (status only) ---------- */
+    .badge {
+      display: inline-flex; align-items: center; height: 20px; padding: 0 7px;
+      font-size: 11.5px; font-weight: 500; line-height: 1; border-radius: var(--radius-sm);
+      white-space: nowrap; border: 0;
+      background: var(--bg-muted); color: var(--text-secondary);
+    }
+    .badge-emerald { background: var(--emerald-bg); color: var(--emerald-text); }
+    .badge-amber   { background: var(--amber-bg);   color: var(--amber-text); }
+    .badge-rose    { background: var(--rose-bg);    color: var(--rose-text); }
+    .badge-sky     { background: var(--bg-muted);   color: var(--text-secondary); }
+    .badge-purple  { background: var(--bg-muted);   color: var(--text-secondary); }
+
+    /* ---------- Layout ---------- */
+    .workspace { padding-top: 20px; padding-bottom: 40px; display: flex; flex-direction: column; gap: 16px; }
+    .main-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 1060px) { .main-grid { grid-template-columns: 1fr; } }
+    .col-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .bottom-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; align-items: start; }
+    @media (max-width: 1060px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+    .card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 20px; min-width: 0; }
+    .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .card-title { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.005em; display: flex; align-items: baseline; gap: 8px; }
+    .card-title .step-num { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--text-faint); }
+    .card-subtitle { margin: 3px 0 0; font-size: 12.5px; color: var(--text-muted); }
+    .card-result { border-top: 2px solid var(--primary); }
+    .divider { border: 0; border-top: 1px solid var(--border-light); margin: 18px 0 16px; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .section-head h3, .section-head h4 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-main); }
+
+    /* ---------- Notice bar & collapsibles ---------- */
+    .notice {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 10px 14px; border: 1px solid var(--border-light); border-radius: var(--radius-lg);
+      background: var(--bg-card); font-size: 12.5px; color: var(--text-secondary);
+    }
+    details.disclosure > summary {
+      list-style: none; cursor: pointer; font-size: 12.5px; font-weight: 500; color: var(--primary-text);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    details.disclosure > summary::-webkit-details-marker { display: none; }
+    details.disclosure > summary::before { content: "›"; display: inline-block; transition: transform .15s; font-size: 14px; line-height: 1; }
+    details.disclosure[open] > summary::before { transform: rotate(90deg); }
+    .provenance-list { margin: 12px 0 2px; padding-left: 18px; font-size: 12.5px; line-height: 1.65; color: var(--text-secondary); }
+    .provenance-list li + li { margin-top: 4px; }
+
+    details.panel { border-top: 1px solid var(--border-light); padding: 12px 0; }
+    details.panel:last-of-type { padding-bottom: 0; }
+    details.panel > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-main); list-style: none; display: flex; align-items: center; gap: 8px; }
+    details.panel > summary::-webkit-details-marker { display: none; }
+    details.panel > summary::before { content: "›"; color: var(--text-muted); transition: transform .15s; }
+    details.panel[open] > summary::before { transform: rotate(90deg); }
+    details.panel .panel-body { padding-top: 12px; }
+
+    /* ---------- Example cases ---------- */
+    .preset-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .preset-row .label { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; }
+    .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+    .preset-chip {
+      font: inherit; font-size: 12.5px; height: 28px; padding: 0 10px; cursor: pointer;
+      background: var(--bg-card); color: var(--text-secondary);
+      border: 1px solid var(--border-light); border-radius: var(--radius-md);
+    }
+    .preset-chip:hover { border-color: var(--border-strong); color: var(--text-main); }
+    .preset-chip.active { border-color: var(--primary); color: var(--primary-text); background: var(--primary-soft); font-weight: 500; }
+    .preset-actions { display: flex; gap: 14px; }
+
+    /* ---------- Lab inputs ---------- */
+    .input-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .input-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 640px) { .input-grid-2, .input-grid-3 { grid-template-columns: 1fr; } }
+    .lab-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .lab-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .lab-label { font-size: 12.5px; font-weight: 500; color: var(--text-secondary); }
+    .lab-unit { font-family: var(--font-mono); font-size: 11px; color: var(--text-faint); white-space: nowrap; }
+    .lab-number-input {
+      width: 100%; height: 40px; padding: 0 12px;
+      font-family: var(--font-mono); font-size: 17px; font-weight: 500; color: var(--text-main);
+      background: var(--bg-input); border: 1px solid var(--border-strong); border-radius: var(--radius-md); outline: none;
+    }
+    .lab-field-optional .lab-number-input { height: 36px; font-size: 15px; }
+    .lab-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 20px; font-size: 11.5px; color: var(--text-muted); }
+    .invalid-field .lab-number-input { border-color: var(--rose-badge); background: var(--rose-bg); }
+    .invalid-field .lab-label { color: var(--rose-text); }
+
+    /* ---------- Maturation factor ---------- */
+    .mat-block { margin-bottom: 18px; }
+    .mat-tier-grid { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--border-light); border-radius: var(--radius-md); overflow: hidden; margin-top: 8px; }
+    .mat-tier-cell { padding: 7px 8px; text-align: center; font-size: 12.5px; font-weight: 500; color: var(--text-muted); background: var(--bg-card); }
+    .mat-tier-cell + .mat-tier-cell { border-left: 1px solid var(--border-light); }
+    .mat-tier-cell .sub { font-size: 11px; font-weight: 400; color: var(--text-faint); }
+    .mat-tier-cell.active { background: var(--primary-soft); color: var(--primary-text); }
+    .mat-tier-cell.active .sub { color: var(--primary-text); opacity: .8; }
+    .mat-note { font-size: 12px; color: var(--text-muted); margin: 8px 0 0; line-height: 1.5; }
+
+    /* ---------- KPI tiles ---------- */
+    .kpi-box { border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-width: 0; }
+    .kpi-featured { background: var(--bg-subtle); }
+    .kpi-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .kpi-label { font-size: 12.5px; font-weight: 500; color: var(--text-secondary); }
+    .kpi-value { font-family: var(--font-mono); font-size: 24px; font-weight: 500; letter-spacing: -0.02em; margin: 4px 0 2px; color: var(--text-main); }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); }
+    .kpi-formula { border-top: 1px solid var(--border-light); padding-top: 8px; font-size: 11.5px; color: var(--text-muted); display: flex; flex-direction: column; gap: 2px; }
+    .kpi-formula .subst { font-family: var(--font-mono); color: var(--text-secondary); }
+    .kpi-formula .target { color: var(--text-faint); }
+
+    /* ---------- Result banner ---------- */
+    .alert-banner {
+      border: 1px solid var(--border-light); border-left: 3px solid var(--text-faint);
+      border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 14px; background: var(--bg-card);
+    }
+    .alert-banner.alert-critical { border-left-color: var(--rose-badge); background: var(--rose-bg); border-color: var(--rose-border); border-left-color: var(--rose-badge); }
+    .alert-banner.alert-warning  { border-left-color: var(--amber-badge); background: var(--amber-bg); border-color: var(--amber-border); border-left-color: var(--amber-badge); }
+    .alert-banner.alert-emerald  { border-left-color: var(--emerald-badge); background: var(--emerald-bg); border-color: var(--emerald-border); border-left-color: var(--emerald-badge); }
+    .alert-banner.alert-sky      { border-left-color: var(--primary); background: var(--primary-soft); border-color: var(--primary-border); border-left-color: var(--primary); }
+    .alert-banner.alert-purple   { border-left-color: var(--text-muted); background: var(--bg-subtle); }
+    #validation-alerts-zone .alert-banner { padding: 10px 14px; margin-bottom: 10px; }
+    #validation-alerts-zone .alert-banner > div:first-child { font-weight: 600 !important; }
+    .pattern-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .pattern-grade { font-size: 12px; color: var(--text-muted); }
+    .pattern-headline { margin: 10px 0 6px; font-size: 17px; font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; color: var(--text-main); }
+    .pattern-explanation { margin: 0; font-size: 13px; color: var(--text-secondary); line-height: 1.55; }
+    .pattern-callout { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-light); font-size: 12.5px; color: var(--text-secondary); }
+
+    /* ---------- Next steps (rendered by script) ---------- */
+    #next-steps-container { border-top: 1px solid var(--border-light); }
+    .step-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 2px; border-bottom: 1px solid var(--border-light); cursor: pointer; }
+    .step-item:last-child { border-bottom: 0; }
+    .step-item input { accent-color: var(--primary); }
+    .step-item span[style*="font-weight: 700"] { font-weight: 500 !important; }
+    .step-item.checked span[style*="font-weight: 700"] { color: var(--text-muted) !important; text-decoration: line-through; text-decoration-color: var(--text-faint); }
+    .step-item .badge { height: 18px; font-size: 11px; }
+
+    /* ---------- Pitfalls (script sets inline styles; normalised here) ---------- */
+    #pitfalls-list-container { gap: 0 !important; border-top: 1px solid var(--border-light); }
+    #pitfalls-list-container > div {
+      background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--border-light) !important;
+      border-radius: 0 !important; padding: 12px 0 12px 12px !important; opacity: 1 !important;
+      box-shadow: inset 3px 0 0 var(--amber-badge);
+    }
+    #pitfalls-list-container > div:last-child { border-bottom: 0 !important; }
+    #pitfalls-list-container > div[style*="opacity"] { box-shadow: none; padding-left: 0 !important; }
+    #pitfalls-list-container > div[style*="opacity"] > div:not(:first-child) { display: none; }
+    #pitfalls-list-container > div[style*="opacity"] span[style*="font-weight: 700"] { color: var(--text-muted) !important; font-weight: 400 !important; }
+    #pitfalls-list-container span[style*="font-weight: 700"] { font-weight: 500 !important; }
+    #pitfalls-list-container div[style*="font-weight: 700"] { font-weight: 400 !important; color: var(--text-secondary) !important; padding-top: 4px; }
+
+    /* ---------- EMR note ---------- */
+    .emr-textarea {
+      width: 100%; min-height: 150px; resize: vertical; padding: 12px;
+      font-family: var(--font-mono); font-size: 12px; line-height: 1.55; color: var(--text-code);
+      background: var(--bg-code); border: 1px solid var(--border-light); border-radius: var(--radius-md); outline: none;
+    }
+
+    /* ---------- SVG chart (script hard-codes colours; remapped here) ---------- */
+    #svg-chart-container svg { color: var(--text-main); font-family: var(--font-sans); }
+    #svg-chart-container text[font-weight="800"], #svg-chart-container text[font-weight="700"] { font-weight: 500; }
+    #svg-chart-container text[fill="#64748b"] { fill: var(--text-muted); }
+    #svg-chart-container rect[fill="rgba(148,163,184,0.18)"] { fill: var(--bg-muted); }
+    #svg-chart-container rect[fill="rgba(16,185,129,0.22)"], #svg-chart-container rect[fill="rgba(16,185,129,0.28)"] { fill: rgba(47,133,90,0.14); stroke: rgba(47,133,90,0.55); stroke-dasharray: none; }
+    #svg-chart-container [fill="#e11d48"] { fill: var(--rose-badge); }
+    #svg-chart-container [fill="#f59e0b"] { fill: var(--amber-badge); }
+    #svg-chart-container [fill="#10b981"] { fill: var(--emerald-badge); }
+    #svg-chart-container [fill="#0284c7"] { fill: var(--primary); }
+    #svg-chart-container circle { stroke: var(--bg-card); }
+
+    /* ---------- Tables ---------- */
+    .ref-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .ref-table th { text-align: left; font-weight: 500; font-size: 12px; color: var(--text-muted); padding: 0 12px 8px 0; border-bottom: 1px solid var(--border-strong); }
+    .ref-table td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--border-light); vertical-align: top; color: var(--text-secondary); }
+    .ref-table tr:last-child td { border-bottom: 0; }
+    .ref-table td strong { color: var(--text-main); font-weight: 500; }
+    .ref-table .cell-mono { font-family: var(--font-mono); font-size: 11.5px; }
+    .ref-table .cell-sub { display: block; font-size: 11.5px; color: var(--text-muted); }
+
+    /* ---------- Governance panel ---------- */
+    .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+    @media (max-width: 720px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .stat { border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 10px 12px; }
+    .stat .v { font-family: var(--font-mono); font-size: 20px; font-weight: 500; }
+    .stat .l { font-size: 12px; color: var(--text-muted); }
+    .progress { height: 4px; border-radius: 2px; background: var(--bg-muted); overflow: hidden; margin-bottom: 10px; }
+    .progress > div { height: 100%; background: var(--primary); }
+    .fingerprint { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); word-break: break-all; margin: 0 0 4px; }
+    .check-row { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; margin: 12px 0 4px; color: var(--text-secondary); }
+    .check-row input { margin-top: 3px; accent-color: var(--primary); }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    #governance-drawer { border-top: 2px solid var(--amber-badge); }
+
+    /* ---------- Footer ---------- */
+    .app-footer { border-top: 1px solid var(--border-light); background: var(--bg-card); padding: 18px 0; font-size: 12px; color: var(--text-muted); }
+    .app-footer .container { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .app-footer .gov-line { color: var(--text-secondary); font-weight: 500; margin-bottom: 4px; }
+
+    /* ---------- Print: clean chart copy ---------- */
+    @media print {
+      .app-header .header-actions, .context-strip, .notice, #preset-section, #governance-drawer, .btn-primary, .btn-link { display: none !important; }
+      .app-header { position: static; }
+      body { background: #fff; }
+      .card { border-color: #ccc; break-inside: avoid; }
+      .main-grid, .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    .card-header > div:first-child { flex: 1 1 auto; min-width: 0; }
+    .card-header > .badge, .card-header > button { flex: 0 0 auto; }
+    .card-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 520px) { .card-title { white-space: normal; } }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-main">
+      <div>
+        <h1 class="brand-title">Reticulocyte &amp; Anemia Workup<span class="version">v0.1.0</span></h1>
+        <p class="brand-subtitle" id="offline-status-pill" title="All calculations run in your browser. No patient data is transmitted.">
+          <span class="status-dot" id="offline-dot"></span><span id="offline-status-text">Runs locally — no patient data sent</span>
+          <span aria-hidden="true"> · </span>Decision support for licensed clinicians; does not replace hematopathology review
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-ghost" onclick="toggleGovernanceModal()" id="btn-gov-badge">
+          <span id="gov-header-indicator">Clinical review: none recorded</span>
+        </button>
+        <button type="button" class="btn-secondary" onclick="toggleTheme()" aria-label="Toggle light or dark theme" id="btn-theme-toggle">Theme</button>
+      </div>
+    </div>
+
+    <div class="context-strip">
+      <div class="context-grid">
+        <div class="control-field">
+          <label for="select-region" class="control-label">
+            <span>Reference profile</span>
+            <a href="#references-section" class="cite-link">Sources</a>
+          </label>
+          <select id="select-region" class="select-input" onchange="onContextChange()">
+            <option value="who" selected>WHO 2024 — Hb cutoffs (generic other ranges)</option>
+            <option value="usa">USA — Mayo Clinic Laboratories adult ranges</option>
+            <option value="india">India — WHO-based generic profile</option>
+            <option value="eu">EU / UK — WHO-based generic profile</option>
+          </select>
+        </div>
+
+        <div class="control-field">
+          <label for="select-demographic" class="control-label">
+            <span>Patient group</span>
+            <span id="active-hb-cutoff-hint" class="hint">Anemia &lt;12.0</span>
+          </label>
+          <select id="select-demographic" class="select-input" onchange="onContextChange()">
+            <option value="female" selected>Adult female, non-pregnant (≥15 y)</option>
+            <option value="male">Adult male (≥15 y)</option>
+            <option value="preg1">Pregnant — 1st trimester (&lt;13 wk)</option>
+            <option value="preg2">Pregnant — 2nd trimester (14–27 wk)</option>
+            <option value="preg3">Pregnant — 3rd trimester (≥28 wk)</option>
+            <option value="adol">Adolescent (12–14 y)</option>
+            <option value="child">Child (5–11 y)</option>
+            <option value="peds623">Child (6–23 mo)</option>
+            <option value="peds2459">Child (24–59 mo)</option>
+            <option value="infant">Infant (&lt;6 mo) — interpretation withheld</option>
+          </select>
+        </div>
+
+        <div class="control-field">
+          <span class="control-label">
+            <span>Units</span>
+            <span id="unit-conversion-note" class="hint">g/dL • % • pg</span>
+          </span>
+          <div class="segmented" role="group" aria-label="Laboratory unit system">
+            <button type="button" id="seg-unit-conv" class="seg-btn active" onclick="setUnitSystem('conventional')">Conventional</button>
+            <button type="button" id="seg-unit-si" class="seg-btn" onclick="setUnitSystem('si')">SI</button>
+          </div>
+        </div>
+
+        <div class="control-field">
+          <span class="control-label">
+            <span>CRC normal Hct</span>
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC535708" target="_blank" rel="noopener noreferrer" class="cite-link">Hillman 1969</a>
+          </span>
+          <div class="segmented" role="group" aria-label="CRC reference Hct denominator">
+            <button type="button" id="seg-crc-45" class="seg-btn active" onclick="setCrcMode('standard45')">Fixed 45%</button>
+            <button type="button" id="seg-crc-sex" class="seg-btn" onclick="setCrcMode('sexAdjusted')">Sex-adjusted (<span id="sex-hct-denom-label">42%</span>)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container workspace">
+
+    <!-- Clinical review registry & sign-off (hidden until opened from the header) -->
+    <section id="governance-drawer" class="card hidden">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Clinical review registry</h2>
+          <p class="card-subtitle">Only sign-offs published in the signed registry and registration-checked by the maintainer are counted. Names typed into this page are never counted.</p>
+        </div>
+        <button type="button" class="btn-secondary" onclick="toggleGovernanceModal()">Close</button>
+      </div>
+
+      <div class="pattern-meta" style="justify-content:flex-start">
+        <span class="badge badge-amber" id="registry-status-badge">Registry: not configured</span>
+        <span class="small muted" id="registry-status-detail"></span>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat"><div class="v" id="stat-current">0</div><div class="l">Approvals on this build</div></div>
+        <div class="stat"><div class="v" id="stat-earlier">0</div><div class="l">Reviewers of earlier builds only</div></div>
+        <div class="stat"><div class="v" id="stat-objections">0</div><div class="l">“Not approved” on this build</div></div>
+        <div class="stat"><div class="v" id="stat-goal">0%</div><div class="l">Of 1,000-reviewer goal</div></div>
+      </div>
+      <div class="progress"><div id="stat-goal-bar" style="width:0%"></div></div>
+      <div id="registry-transparency" class="small muted" style="margin:0 0 10px; line-height:1.6"></div>
+      <p class="fingerprint">Build v0.1.0 · SHA-256 fingerprint of calculation engine and reference data: <span id="ruleset-hash-short">computing…</span></p>
+      <p class="small muted" style="margin:0 0 6px">A sign-off applies to one fingerprint. Any change to the engine or ranges produces a new fingerprint and starts a new count.</p>
+
+      <details class="panel">
+        <summary>Registered reviewers <span id="reviewer-list-count" class="muted" style="font-weight:400"></span></summary>
+        <div class="panel-body">
+          <div class="btn-row" style="margin-top:0">
+            <input id="reviewer-search" type="search" class="select-input" style="max-width:320px" placeholder="Search name, council, reg. no., institution, country" oninput="onReviewerSearch()" />
+            <button type="button" class="btn-secondary" onclick="reviewerPage(-1)">Previous</button>
+            <button type="button" class="btn-secondary" onclick="reviewerPage(1)">Next</button>
+            <span id="reviewer-page-label" class="small muted"></span>
+          </div>
+          <div style="overflow-x:auto; margin-top:10px">
+            <table class="ref-table">
+              <thead><tr><th>Reviewer</th><th>Council / reg. no.</th><th>Institution</th><th>Country</th><th>Date</th><th>Verdict</th><th>Build</th></tr></thead>
+              <tbody id="reviewer-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel">
+        <summary>I am a physician — submit a review of this build</summary>
+        <div class="panel-body">
+          <p class="small muted" style="margin:0 0 12px">This creates a sign-off record tied to this build’s fingerprint. Before it is published, the maintainer checks your registration with the issuing council <strong>and</strong> confirms it was you through a separate channel: an email to the address listed by your hospital or university, or a call to a published number. Do not enter any patient information.</p>
+          <div class="input-grid-3">
+            <div class="control-field"><label for="sub-name" class="lab-label">Full name</label><input id="sub-name" type="text" class="select-input" autocomplete="off" /></div>
+            <div class="control-field"><label for="sub-degree" class="lab-label">Qualifications / specialty</label><input id="sub-degree" type="text" class="select-input" placeholder="e.g., MD, DM (Clinical Hematology)" autocomplete="off" /></div>
+            <div class="control-field"><label for="sub-council" class="lab-label">Licensing body</label><input id="sub-council" type="text" class="select-input" placeholder="Full name, e.g. National Medical Commission, Maharashtra Medical Council, General Medical Council" autocomplete="off" /></div>
+            <div class="control-field"><label for="sub-reg" class="lab-label">Registration number</label><input id="sub-reg" type="text" class="select-input" autocomplete="off" /></div>
+            <div class="control-field"><label for="sub-inst" class="lab-label">Institution</label><input id="sub-inst" type="text" class="select-input" autocomplete="off" /></div>
+            <div class="control-field"><label for="sub-country" class="lab-label">Country</label><input id="sub-country" type="text" class="select-input" autocomplete="off" /></div>
+            <div class="control-field"><label for="sub-verdict" class="lab-label">Verdict on this build</label>
+              <select id="sub-verdict" class="select-input">
+                <option value="">Select…</option>
+                <option value="approve">Approve</option>
+                <option value="approve_with_comments">Approve with comments</option>
+                <option value="not_approved">Do not approve</option>
+              </select>
+            </div>
+            <div class="control-field"><label for="sub-email" class="lab-label">Contact email</label><input id="sub-email" type="email" class="select-input" autocomplete="off" /></div>
+            <div class="control-field"><label for="sub-comments" class="lab-label">Comments (ranges, thresholds, logic)</label><input id="sub-comments" type="text" class="select-input" autocomplete="off" /></div>
+          </div>
+          <label class="check-row"><input id="sub-confirm" type="checkbox" /><span>I reviewed the reference ranges, thresholds and logic of this build, and the details above are accurate.</span></label>
+          <label id="sub-consent-wrap" class="check-row hidden" style="margin-top:4px"><input id="sub-consent" type="checkbox" /><span>I agree that my name, qualifications, licensing body, registration number, institution, country, verdict and review date will be shown publicly. My email stays private.</span></label>
+          <div id="ts-box" style="margin:8px 0"></div>
+          <div id="sub-otp-wrap" class="btn-row hidden">
+            <input id="sub-otp" type="text" inputmode="numeric" maxlength="6" class="select-input" style="max-width:160px" placeholder="6-digit code" />
+            <button type="button" class="btn-secondary" onclick="confirmEmailCode()">Confirm email</button>
+            <button type="button" class="btn-ghost" onclick="resendEmailCode()">Resend code</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-submit-review" class="btn-primary hidden" onclick="submitReview()">Submit for verification</button>
+            <button type="button" id="btn-prepare-record" class="btn-secondary" onclick="generateSignoffRecord()">Prepare sign-off record</button>
+            <button type="button" class="btn-ghost" onclick="copySignoffRecord()">Copy record</button>
+            <a id="sub-mailto" class="cite-link hidden" href="#">Email to maintainer</a>
+            <span id="sub-msg" class="small muted"></span>
+          </div>
+          <textarea id="sub-output" readonly rows="7" class="select-input" style="width:100%; margin-top:10px; font-family:var(--font-mono); font-size:11.5px" placeholder="Your sign-off record will appear here."></textarea>
+        </div>
+      </details>
+
+      <details class="panel">
+        <summary>Local reviewer annotation for the copied note (not verified)</summary>
+        <div class="panel-body">
+          <div class="input-grid-3">
+            <div class="control-field"><label for="gov-reviewer" class="lab-label">Reviewer name &amp; degree</label><input id="gov-reviewer" type="text" class="select-input" placeholder="e.g., Dr. A. Sharma, MD, DM" oninput="updateGovernanceStatus()" /></div>
+            <div class="control-field"><label for="gov-reg" class="lab-label">Registration no.</label><input id="gov-reg" type="text" class="select-input" oninput="updateGovernanceStatus()" /></div>
+            <div class="control-field"><label for="gov-inst" class="lab-label">Institution &amp; review date</label><input id="gov-inst" type="text" class="select-input" oninput="updateGovernanceStatus()" /></div>
+          </div>
+          <p class="small muted" style="margin:8px 0 0">Anything typed here is labelled “Reviewer entered by user (not independently verified)” in the copied note and is never counted in the registry.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- Reference-range provenance (one line, expandable) -->
+    <section class="notice" id="provenance-note" aria-label="Reference range provenance and limits">
+      <details class="disclosure" style="flex:1; min-width:280px">
+        <summary>Reference ranges are adapted from WHO 2024 and published literature and do not replace your laboratory’s own intervals. Read limits</summary>
+        <ul class="provenance-list">
+          <li><strong>Hb anemia cutoffs</strong> follow the WHO 2024 guideline, including the lower cutoff for children 6–23 months (&lt;10.5 g/dL, versus &lt;11.0 g/dL at 24–59 months). WHO also recommends adjusting Hb for altitude and smoking; this tool does not.</li>
+          <li><strong>Generic ranges.</strong> WHO publishes no Hct, RBC, MCV, Ret-He or IRF intervals. For the WHO, India and EU/UK profiles, those values are generic ranges, as are all pregnancy, child and infant groups in every profile. The India and EU/UK profiles are WHO-based and are not separate national sources; a region will be labelled as a source only when its actual document can be cited.</li>
+          <li><strong>USA profile.</strong> Adult Hb, Hct, RBC and MCV intervals are the Mayo Clinic Laboratories published adult intervals. Its anemia cutoffs (female 12.0, male 13.2 g/dL) are not a WHO or Mayo diagnostic definition and await reviewer confirmation.</li>
+          <li><strong>Assay-specific values.</strong> Ret-He (28–35 pg) and IRF (2–14%) depend on the analyzer. For comparison, Mayo Clinic Laboratories (Sysmex XN) adult intervals are Ret-He 30.0–37.6 pg and IRF 2.3–13.4% (male) or 3.0–15.9% (female). The 28 pg and 14% decision points used by the logic are common conventions; Brugnara 2006 reported 27.2 pg on a Sysmex XE-2100 in a dialysis cohort. Confirm all of these with your laboratory.</li>
+          <li><strong>Ferritin.</strong> The tool’s text uses 30 ng/mL (and &lt;100 with inflammation plus TSAT &lt;20%) as a clinical threshold. WHO 2020 uses &lt;15 µg/L at age 5 and over (&lt;12 under 5), and &lt;70 µg/L with infection or inflammation (&lt;30 under 5). The logic has not been changed to the WHO figures; that is a reviewer decision.</li>
+          <li><strong>Severity labels</strong> (mild / moderate / severe) follow WHO 2024 Table 3 for each group: severe is &lt;7.0 g/dL in pregnancy and children 6–59 months and &lt;8.0 g/dL otherwise. The “critical” alert (Hb &lt;5.0 g/dL or Hct &lt;15%) is a tool threshold, not a WHO category.</li>
+          <li><strong>Age groups.</strong> Adolescents 12–14 y use the WHO 2024 cutoff (&lt;12.0 g/dL); their Hct, RBC and MCV ranges are generic. WHO publishes no cutoff for infants under 6 months, so interpretation is withheld for that group.</li>
+          <li><strong>RPI.</strong> Interpreted only when anemia is present. The maturation factor is interpolated linearly between Hillman’s anchor points (banded value shown for comparison). Bands: &lt;2.0 hypoproliferative, 2.0–2.49 borderline, ≥2.5 regenerative.</li>
+          <li><strong>Pre-analytical guard.</strong> If implied MCHC (Hb ÷ Hct) is outside 26.5–37.5 g/dL, no pattern or pitfall is issued until the sample is re-run.</li>
+          <li><strong>WBC, platelets, RDW.</strong> Optional. Leukopenia &lt;4.0 ×10⁹/L (generic adult limit; children differ), thrombocytopenia &lt;150 ×10⁹/L, RDW-CV &gt;14.5% (analyzer-specific). The severe-reticulocytopenia alert uses ARC &lt;20 ×10⁹/L (Camitta severe aplastic anemia criterion).</li>
+          <li><strong>Review status.</strong> This build has not been reviewed by a hematologist unless the Clinical Review panel shows registry sign-offs for this build.</li>
+        </ul>
+      </details>
+      <span class="badge" id="provenance-profile-badge">Profile: WHO 2024</span>
+    </section>
+
+    <!-- Example cases -->
+    <section class="card" id="preset-section" aria-label="Example cases" style="padding:12px 16px">
+      <div class="preset-row">
+        <span class="label">Example cases</span>
+        <div class="preset-bar" id="preset-bar">
+          <button type="button" class="preset-chip active" data-preset="ida" onclick="loadPreset('ida')" title="Untreated iron deficiency anemia (microcytic)">Iron deficiency</button>
+          <button type="button" class="preset-chip" data-preset="thal" onclick="loadPreset('thal')" title="β-thalassemia trait mimic (Mentzer &lt;13)">β-thal trait</button>
+          <button type="button" class="preset-chip" data-preset="basic_lab" onclick="loadPreset('basic_lab')" title="Basic lab only, no Ret-He / IRF">Basic CBC only</button>
+          <button type="button" class="preset-chip" data-preset="aiha" onclick="loadPreset('aiha')" title="Warm autoimmune hemolytic anemia">Warm AIHA</button>
+          <button type="button" class="preset-chip" data-preset="post_tx" onclick="loadPreset('post_tx')" title="48–72 h after iron / B12">Early treatment response</button>
+          <button type="button" class="preset-chip" data-preset="sepsis" onclick="loadPreset('sepsis')" title="Sepsis / hepcidin iron blockade">Sepsis</button>
+          <button type="button" class="preset-chip" data-preset="mds" onclick="loadPreset('mds')" title="MDS, ineffective erythropoiesis">MDS</button>
+          <button type="button" class="preset-chip" data-preset="critical_hct" onclick="loadPreset('critical_hct')" title="Edge case: Hct 12%">Hct 12% (edge)</button>
+          <button type="button" class="preset-chip" data-preset="cold_agglutinin" onclick="loadPreset('cold_agglutinin')" title="Edge case: MCHC rule-of-three violation">MCHC artefact (edge)</button>
+        </div>
+        <div class="preset-actions">
+          <button type="button" class="btn-link" onclick="clearAllInputsForBlankTest()">Clear inputs</button>
+          <button type="button" class="btn-link" onclick="loadPreset('ida')">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <div class="col-stack">
+
+        <!-- 1. Inputs -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title"><span class="step-num">01</span>Laboratory values</h2>
+              <p class="card-subtitle" id="active-standard-summary">Active Standard: WHO 2024 • Adult Non-Pregnant Female</p>
+            </div>
+            <span class="badge" id="unit-badge-top">Conventional</span>
+          </div>
+
+          <div class="section-head">
+            <h3>Required</h3>
+            <a href="https://www.who.int/publications/i/item/9789240088542" target="_blank" rel="noopener noreferrer" class="cite-link">WHO 2024 cutoffs</a>
+          </div>
+          <div class="input-grid-2">
+            <div class="lab-field" id="field-wrap-hb">
+              <div class="lab-label-row"><label for="input-hb" class="lab-label">Hemoglobin</label><span class="lab-unit" id="unit-hb">g/dL</span></div>
+              <input id="input-hb" type="number" step="0.1" value="8.8" placeholder="Required" oninput="onUserManualInput()" class="lab-number-input" />
+              <div class="lab-meta-row"><span id="ref-hb">Ref: 12.0–15.0 g/dL</span><span id="flag-hb" class="badge badge-rose">Moderate Anemia</span></div>
+            </div>
+            <div class="lab-field" id="field-wrap-hct">
+              <div class="lab-label-row"><label for="input-hct" class="lab-label">Hematocrit</label><span class="lab-unit" id="unit-hct">%</span></div>
+              <input id="input-hct" type="number" step="0.5" value="26.0" placeholder="Required" oninput="onUserManualInput()" class="lab-number-input" />
+              <div class="lab-meta-row"><span id="ref-hct">Ref: 36.0–46.0%</span><button type="button" class="btn-link" onclick="autoFillHctFromHb()" title="Set Hct = Hb × 3">Estimate from Hb × 3</button></div>
+            </div>
+            <div class="lab-field" id="field-wrap-mcv">
+              <div class="lab-label-row"><label for="input-mcv" class="lab-label">MCV</label><span class="lab-unit">fL</span></div>
+              <input id="input-mcv" type="number" step="0.5" value="72.0" placeholder="Required" oninput="onUserManualInput()" class="lab-number-input" />
+              <div class="lab-meta-row"><span id="ref-mcv">Ref: 80–96 fL</span><span id="flag-mcv" class="badge badge-amber">Microcytic</span></div>
+            </div>
+            <div class="lab-field" id="field-wrap-retic">
+              <div class="lab-label-row"><label for="input-retic" class="lab-label">Reticulocytes</label><span class="lab-unit">% of RBC</span></div>
+              <input id="input-retic" type="number" step="0.1" value="2.2" placeholder="Required" oninput="onUserManualInput()" class="lab-number-input" />
+              <div class="lab-meta-row"><span id="ref-retic">Ref: 0.5%–2.5%</span><span id="flag-retic" class="badge">Raw %</span></div>
+            </div>
+          </div>
+
+          <hr class="divider" />
+          <div class="section-head">
+            <h3>Optional <span class="muted" style="font-weight:400">— adds ARC, Mentzer/Sehgal, iron restriction, IRF, cytopenias and RDW</span></h3>
+            <button type="button" class="btn-link" onclick="clearOptionalFields()">Clear Ret-He, IRF, WBC, platelets, RDW</button>
+          </div>
+          <div class="input-grid-3">
+            <div class="lab-field lab-field-optional" id="field-wrap-rbc">
+              <div class="lab-label-row"><label for="input-rbc" class="lab-label">RBC count</label><span class="lab-unit" id="unit-rbc">×10⁶/µL</span></div>
+              <input id="input-rbc" type="number" step="0.05" value="4.10" placeholder="Optional" oninput="onUserManualInput()" class="lab-number-input" />
+              <div class="lab-meta-row"><span id="ref-rbc">Ref: 3.8–4.8</span><a href="https://pubmed.ncbi.nlm.nih.gov/4123424/" target="_blank" rel="noopener noreferrer" class="cite-link">Mentzer</a></div>
+            </div>
+            <div class="lab-field lab-field-optional" id="field-wrap-rethe">
+              <div class="lab-label-row"><label for="input-rethe" class="lab-label">Ret-He / CHr</label><span class="lab-unit" id="unit-rethe">pg</span></div>
+              <input id="input-rethe" type="number" step="0.5" value="20.5" placeholder="Not reported" oninput="onUserManualInput()" class="lab-number-input" />
+              <div class="lab-meta-row"><span id="ref-rethe">Ref: 28.0–35.0 pg</span><a href="https://pubmed.ncbi.nlm.nih.gov/16999719/" target="_blank" rel="noopener noreferrer" class="cite-link">Brugnara</a></div>
+            </div>
+            <div class="lab-field lab-field-optional" id="field-wrap-irf">
+              <div class="lab-label-row"><label for="input-irf" class="lab-label">IRF</label><span class="lab-unit">%</span></div>
+              <input id="input-irf" type="number" step="0.5" value="10.5" placeholder="Not reported" oninput="onUserManualInput()" class="lab-number-input" />
+              <div class="lab-meta-row"><span>Ref: 2.0–14.0%</span><a href="https://pubmed.ncbi.nlm.nih.gov/18550479/" target="_blank" rel="noopener noreferrer" class="cite-link">Buttarello</a></div>
+            </div>
+          </div>
+          <div class="input-grid-3" style="margin-top:12px">
+            <div class="lab-field lab-field-optional" id="field-wrap-wbc">
+              <div class="lab-label-row"><label for="input-wbc" class="lab-label">WBC</label><span class="lab-unit" id="unit-wbc">×10³/µL</span></div>
+              <input id="input-wbc" type="number" step="0.1" placeholder="Optional" oninput="onUserManualInput()" class="lab-number-input" />
+              <div class="lab-meta-row"><span>Low: &lt;4.0 (adult, generic)</span></div>
+            </div>
+            <div class="lab-field lab-field-optional" id="field-wrap-plt">
+              <div class="lab-label-row"><label for="input-plt" class="lab-label">Platelets</label><span class="lab-unit" id="unit-plt">×10³/µL</span></div>
+              <input id="input-plt" type="number" step="1" placeholder="Optional" oninput="onUserManualInput()" class="lab-number-input" />
+              <div class="lab-meta-row"><span>Low: &lt;150</span></div>
+            </div>
+            <div class="lab-field lab-field-optional" id="field-wrap-rdw">
+              <div class="lab-label-row"><label for="input-rdw" class="lab-label">RDW-CV</label><span class="lab-unit">%</span></div>
+              <input id="input-rdw" type="number" step="0.1" placeholder="Optional" oninput="onUserManualInput()" class="lab-number-input" />
+              <div class="lab-meta-row"><span>High: &gt;14.5% (analyzer-specific)</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Derived indices -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title"><span class="step-num">02</span>Calculated indices</h2>
+              <p class="card-subtitle">Each value shows its formula, the substituted numbers and its source.</p>
+            </div>
+          </div>
+
+          <div class="mat-block">
+            <div class="section-head">
+              <h3>Maturation time factor <span class="muted" style="font-weight:400">(continuous; nearest table band highlighted)</span></h3>
+              <span class="badge" id="mat-band-summary-badge">2.0 days (Hct 20–29.9%)</span>
+            </div>
+            <div class="mat-tier-grid">
+              <div class="mat-tier-cell" id="tier-cell-10"><div>1.0 d</div><div class="sub">Hct ≥40%</div></div>
+              <div class="mat-tier-cell" id="tier-cell-15"><div>1.5 d</div><div class="sub">30–39.9%</div></div>
+              <div class="mat-tier-cell active" id="tier-cell-20"><div>2.0 d</div><div class="sub">20–29.9%</div></div>
+              <div class="mat-tier-cell" id="tier-cell-25"><div>2.5 d</div><div class="sub">&lt;20%</div></div>
+            </div>
+            <p class="mat-note">
+              RPI uses linear interpolation through Hillman &amp; Finch’s anchor points (45%→1.0 d, 35%→1.5 d, 25%→2.0 d, 15%→2.5 d)
+              <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC535708" target="_blank" rel="noopener noreferrer" class="cite-link">Hillman JCI 1969</a>,
+              so it has no step change at band edges. For comparison, <span id="continuous-rpi-note" class="mono">banded table 2.0 d → RPI 0.64</span>.
+            </p>
+          </div>
+
+          <div class="input-grid-2">
+            <div class="kpi-box kpi-featured">
+              <div>
+                <div class="kpi-head"><span class="kpi-label">Reticulocyte production index</span><span id="kpi-badge-rpi" class="badge badge-rose">Hypoproliferative (&lt;2.0)</span></div>
+                <div class="kpi-value" id="kpi-val-rpi">0.64</div>
+                <div class="kpi-sub" id="kpi-sub-rpi">Continuous RPI: <strong>0.65</strong> (Mat 1.95d)</div>
+              </div>
+              <div class="kpi-formula">
+                <div>CRC ÷ maturation factor (continuous) <a href="https://www.ncbi.nlm.nih.gov/books/NBK542172/" target="_blank" rel="noopener noreferrer" class="cite-link">StatPearls</a></div>
+                <div id="formula-sub-rpi" class="subst">= 1.27% / 2.0d = 0.64</div>
+                <div class="target">In anemia: &lt;2.0 hypoproliferative · 2.0–2.49 borderline · ≥2.5 regenerative. Not applicable without anemia.</div>
+              </div>
+            </div>
+
+            <div class="kpi-box">
+              <div>
+                <div class="kpi-head"><span class="kpi-label">Corrected reticulocyte count</span><span class="badge" id="kpi-badge-crc">Base Hct 45%</span></div>
+                <div class="kpi-value" id="kpi-val-crc">1.27%</div>
+                <div class="kpi-sub" id="kpi-sub-crc">Implied MCHC: <strong>33.8 g/dL</strong> (OK)</div>
+              </div>
+              <div class="kpi-formula">
+                <div>Retic % × (patient Hct ÷ normal Hct)</div>
+                <div id="formula-sub-crc" class="subst">= 2.2% × (26.0 / 45) = 1.27%</div>
+                <div class="target">Steady state 1.0–2.0%</div>
+              </div>
+            </div>
+
+            <div class="kpi-box">
+              <div>
+                <div class="kpi-head"><span class="kpi-label">Absolute reticulocyte count</span><span class="badge badge-amber" id="kpi-badge-arc">&lt;100k (Inadequate)</span></div>
+                <div class="kpi-value" id="kpi-val-arc">90.2 ×10³/µL</div>
+                <div class="kpi-sub" id="kpi-sub-arc">90,200 cells/µL (Direct from RBC)</div>
+              </div>
+              <div class="kpi-formula">
+                <div>(Retic % ÷ 100) × RBC <a href="https://www.ncbi.nlm.nih.gov/books/NBK542172/" target="_blank" rel="noopener noreferrer" class="cite-link">StatPearls</a></div>
+                <div id="formula-sub-arc" class="subst">= 0.022 × 4.10×10⁶ = 90.2 ×10³/µL</div>
+                <div class="target">Normal 25–100 ×10³/µL · regenerative &gt;100</div>
+              </div>
+            </div>
+
+            <div class="kpi-box">
+              <div>
+                <div class="kpi-head"><span class="kpi-label">Mentzer &amp; Sehgal indices</span><span class="badge badge-amber" id="kpi-badge-mentzer">&gt;13 (Favors IDA)</span></div>
+                <div class="kpi-value" id="kpi-val-mentzer">17.6</div>
+                <div class="kpi-sub" id="kpi-sub-sehgal">Sehgal (MCV²/RBC): <strong>1264</strong> (&gt;972 IDA)</div>
+              </div>
+              <div class="kpi-formula">
+                <div>Mentzer = MCV ÷ RBC <a href="https://pubmed.ncbi.nlm.nih.gov/4123424/" target="_blank" rel="noopener noreferrer" class="cite-link">Lancet 1973</a></div>
+                <div id="formula-sub-mentzer" class="subst">= 72.0 / 4.10 = 17.6</div>
+                <div class="target">If MCV &lt;80 fL: &lt;13 favours β-thal trait · &gt;13 favours IDA</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-stack">
+
+        <!-- 3. Interpretation -->
+        <section class="card card-result">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title"><span class="step-num">03</span>Interpretation &amp; next steps</h2>
+              <p class="card-subtitle">Pattern from the entered values, with suggested work-up to consider.</p>
+            </div>
+            <span class="badge" id="panel-completeness-badge">Full Retic Panel Active</span>
+          </div>
+
+          <div id="validation-alerts-zone"></div>
+
+          <div id="primary-pattern-banner" class="alert-banner alert-warning">
+            <div class="pattern-meta">
+              <span class="badge badge-amber" id="pattern-category-pill">Hypoproliferative + Iron-Restricted</span>
+              <span class="pattern-grade" id="pattern-anemia-grade">WHO Severity: Moderate Anemia</span>
+            </div>
+            <h3 id="pattern-headline" class="pattern-headline">Hypoproliferative Microcytic Anemia with Iron-Restricted Erythropoiesis</h3>
+            <p id="pattern-explanation" class="pattern-explanation">Bone marrow red cell output is inadequately low for the degree of anemia, and real-time reticulocyte hemoglobinization is restricted.</p>
+            <div id="pattern-secondary-callout" class="pattern-callout hidden"></div>
+          </div>
+
+          <div id="next-steps-section">
+            <div class="section-head">
+              <h4>Consider next</h4>
+              <span class="small muted">Ticked items are marked as ordered in the chart note</span>
+            </div>
+            <div id="next-steps-container"></div>
+          </div>
+        </section>
+
+        <!-- 4. Chart note -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title"><span class="step-num">04</span>Chart note</h2>
+              <p class="card-subtitle">Profile, reference range, substituted formulas, pattern and plan — ready to paste into the EMR.</p>
+            </div>
+            <button type="button" class="btn-primary" id="btn-copy-note" onclick="copyEmrNote()"><span id="copy-note-label">Copy note</span></button>
+          </div>
+          <textarea id="emr-note-output" class="emr-textarea" rows="7" readonly aria-label="Formatted EMR clinical summary"></textarea>
+        </section>
+
+        <!-- 5. Pitfalls -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title"><span class="step-num">05</span>Interpretive pitfalls</h2>
+              <p class="card-subtitle">Pitfalls triggered by the current values are listed first and expanded.</p>
+            </div>
+            <span class="badge badge-amber" id="triggered-pitfalls-badge">2 Active Pitfalls</span>
+          </div>
+          <div id="pitfalls-list-container" style="display:flex; flex-direction:column"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="bottom-grid" id="references-section">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Values against reference range</h3>
+            <p class="card-subtitle">Shaded band = selected reference or target interval.</p>
+          </div>
+        </div>
+        <div id="svg-chart-container" style="width:100%; overflow-x:auto"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Thresholds &amp; sources</h3>
+            <p class="card-subtitle">WHO, Mayo Clinic Laboratories, BSH and primary literature. Link targets matched to article titles in Nov 2026; reviewers should still open each source.</p>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="ref-table">
+            <thead><tr><th>Parameter</th><th>Cutoff / range used</th><th>Source</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Hb anemia cutoffs</strong><span class="cell-sub">By sex, age &amp; pregnancy</span></td>
+                <td class="cell-mono">Male: &lt;13.0 g/dL (130 g/L)<br>Female: &lt;12.0 g/dL (120 g/L)<br>Preg 1st/3rd: &lt;11.0 | 2nd: &lt;10.5<br>Child 6–23 mo: &lt;10.5 | 24–59 mo: &lt;11.0 | 5–11 y: &lt;11.5 | 12–14 y: &lt;12.0<br>Severe: &lt;7.0 (pregnancy, 6–59 mo) | &lt;8.0 (others)</td>
+                <td>WHO (2024) Guideline on haemoglobin cutoffs to define anaemia in individuals and populations. ISBN 978-92-4-008854-2. Tables 2 (cutoffs) and 3 (severity).<br><a href="https://www.who.int/publications/i/item/9789240088542" target="_blank" rel="noopener noreferrer" class="cite-link">WHO 2024</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK602183/" target="_blank" rel="noopener noreferrer" class="cite-link">NCBI Bookshelf</a></td>
+              </tr>
+              <tr>
+                <td><strong>USA adult Hb / Hct / RBC / MCV</strong><span class="cell-sub">USA profile only</span></td>
+                <td class="cell-mono">Hb F 11.6–15.0 | M 13.2–16.6 g/dL<br>Hct F 35.5–44.9 | M 38.3–48.6 %<br>RBC F 3.92–5.13 | M 4.35–5.65 ×10¹²/L<br>MCV 78.2–97.9 fL</td>
+                <td>Mayo Clinic Laboratories CBC reference values (laboratory-specific intervals).<br><a href="https://www.mayocliniclabs.com/test-catalog/Overview/CBC" target="_blank" rel="noopener noreferrer" class="cite-link">Mayo CBC</a></td>
+              </tr>
+              <tr>
+                <td><strong>RPI &amp; maturation time</strong><span class="cell-sub">Shift reticulocyte correction</span></td>
+                <td class="cell-mono">Hct 45%→1.0d | 35%→1.5d<br>25%→2.0d | ≤15%→2.5d (linear between)<br>Hypo &lt;2.0 | Borderline 2.0–2.49 | Regenerative ≥2.5<br>Severe reticulocytopenia: ARC &lt;20 ×10⁹/L</td>
+                <td>Hillman RS, <em>J Clin Invest</em> 1969;48:443–453 (maturation-time correction principle). The banded table is the commonly taught form. Also Hillman RS, Finch CA, <em>Semin Hematol</em> 1967;4:327–336 (no link).<br><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC535708" target="_blank" rel="noopener noreferrer" class="cite-link">Hillman JCI 1969</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK542172/" target="_blank" rel="noopener noreferrer" class="cite-link">StatPearls: Reticulocytes</a></td>
+              </tr>
+              <tr>
+                <td><strong>Ret-He / CHr</strong><span class="cell-sub">Analyzer-specific</span></td>
+                <td class="cell-mono">Tool range: 28.0–35.0 pg (1.74–2.17 fmol)<br>Iron-restricted: &lt;28.0 pg<br>Mayo adult interval: 30.0–37.6 pg</td>
+                <td>Brugnara C, Schiller B, Moran J, <em>Clin Lab Haematol</em> 2006;28:303–308 (cutoff 27.2 pg, dialysis cohort, Sysmex XE-2100).<br><a href="https://pubmed.ncbi.nlm.nih.gov/16999719/" target="_blank" rel="noopener noreferrer" class="cite-link">PubMed 16999719</a><a href="https://www.mayocliniclabs.com/test-catalog/overview/616856/reticulocyte-profile-blood" target="_blank" rel="noopener noreferrer" class="cite-link">Mayo reticulocyte profile</a></td>
+              </tr>
+              <tr>
+                <td><strong>IRF</strong><span class="cell-sub">Analyzer-specific</span></td>
+                <td class="cell-mono">Tool range: 2.0%–14.0%<br>Accelerated drive: &gt;14.0%<br>Mayo adult: M 2.3–13.4 | F 3.0–15.9 %</td>
+                <td>Buttarello M, Plebani M. Automated blood cell counts: state of the art. <em>Am J Clin Pathol</em> 2008;130:104–116.<br><a href="https://pubmed.ncbi.nlm.nih.gov/18550479/" target="_blank" rel="noopener noreferrer" class="cite-link">PubMed 18550479</a></td>
+              </tr>
+              <tr>
+                <td><strong>Mentzer &amp; Sehgal indices</strong><span class="cell-sub">β-thalassemia trait vs. IDA</span></td>
+                <td class="cell-mono">Mentzer (MCV/RBC): &lt;13 Thal (alert); &lt;14 used as a flag<br>Sehgal (MCV²/RBC): &lt;972 Thal</td>
+                <td>Mentzer WC, <em>Lancet</em> 1973;1:882 &amp; Sehgal K et al., <em>Indian J Pathol Microbiol</em> 2015;58:310–315.<br><a href="https://pubmed.ncbi.nlm.nih.gov/4123424/" target="_blank" rel="noopener noreferrer" class="cite-link">PubMed 4123424</a><a href="https://pubmed.ncbi.nlm.nih.gov/26275252/" target="_blank" rel="noopener noreferrer" class="cite-link">PubMed 26275252</a></td>
+              </tr>
+              <tr>
+                <td><strong>Ferritin &amp; TSAT in inflammation</strong><span class="cell-sub">Acute-phase ferritin masking</span></td>
+                <td class="cell-mono">Tool: ferritin &lt;30 ng/mL; with inflammation &lt;100 + TSAT &lt;20%<br>WHO 2020: &lt;15 µg/L (≥5 y); with inflammation &lt;70 µg/L</td>
+                <td>Camaschella C. Iron-deficiency anemia. <em>N Engl J Med</em> 2015;372:1832–43. WHO (2020) Guideline on use of ferritin concentrations. Fletcher A et al. (BSH, 2021) Laboratory diagnosis of iron deficiency.<br><a href="https://pubmed.ncbi.nlm.nih.gov/25946282/" target="_blank" rel="noopener noreferrer" class="cite-link">PubMed 25946282</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK569877/" target="_blank" rel="noopener noreferrer" class="cite-link">WHO 2020 ferritin</a><a href="https://doi.org/10.1111/bjh.17900" target="_blank" rel="noopener noreferrer" class="cite-link">BSH 2021</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <div style="max-width:860px">
+        <div class="gov-line" id="footer-governance-line">Clinical Engineering Architecture: Koushik Das • Build v0.1.0 • Decision support only • no clinician sign-off recorded for this build</div>
+        <div>Educational and point-of-care calculation aid for licensed physicians. Several ranges are generic or assay-specific (see reference-range limits). Does not store or transmit patient data.</div>
+      </div>
+      <div class="mono" style="font-size:11.5px; text-align:right">
+        <div>Patient data transmitted: none</div>
+        <div>Network use: sign-off registry (read only)</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Registry settings: edit here. This block is excluded from the build fingerprint.             -->
+  <!-- API_BASE: '' if the Worker also serves this page; otherwise the full Worker address, e.g.      -->
+  <!--           'https://reticulocyte-cds.YOURSUBDOMAIN.workers.dev' (no trailing slash).            -->
+  <!-- publicKeyJwk: PUBLIC key printed by scripts/gen-keys.mjs. Without it nothing is counted.       -->
+  <!-- turnstileSiteKey: public site key from Cloudflare Turnstile.                                   -->
+  <script id="registry-config">
+    (function () {
+      var API_BASE = '';
+      window.REGISTRY_CONFIG = {
+        url: API_BASE + '/api/registry',
+        submitUrl: API_BASE + '/api/submit',
+        verifyUrl: API_BASE + '/api/verify-email',
+        resendUrl: API_BASE + '/api/resend-code',
+        publicKeyJwk: null,
+        turnstileSiteKey: '',
+        submitEmail: '',
+        anchorsUrl: ''   // optional: https://github.com/YOURNAME/YOURREPO/commits/main/anchors (shown to readers)
+      };
+    })();
+  </script>
+
+  <script id="app-script">
+    // Conversion constant: Monomeric Hemoglobin MW ~16,114.5 Da -> 1 pg = 0.06206 fmol
+    const PG_TO_FMOL = 0.06206;
+
+    // Decision thresholds (single source of truth for logic AND displayed text)
+    const RPI_HYPO = 2.0;        // RPI below this: hypoproliferative
+    const RPI_REGEN = 2.5;       // RPI at/above this: regenerative; 2.0–2.49 = borderline
+    const ARC_REGEN = 110;       // x10^3/uL, regenerative by ARC when RPI >= RPI_HYPO
+    const ARC_SEVERE_LOW = 20;   // x10^9/L, reticulocyte criterion for severe aplastic anaemia (Camitta)
+    const WBC_LOW = 4.0;         // x10^9/L, generic adult lower limit (age- and lab-specific)
+    const PLT_LOW = 150;         // x10^9/L
+    const RDW_HIGH = 14.5;       // RDW-CV %, generic upper limit (analyzer-specific)
+    const MCHC_MIN = 26.5, MCHC_MAX = 37.5; // implied MCHC plausibility window
+
+    function rpiZone(rpi) { return rpi < RPI_HYPO ? 'hypo' : (rpi < RPI_REGEN ? 'borderline' : 'regen'); }
+    function rpiText(rpi) {
+      const z = rpiZone(rpi);
+      if (z === 'hypo') return `RPI ${rpi.toFixed(2)}, below the ${RPI_HYPO.toFixed(1)} hypoproliferative threshold`;
+      if (z === 'borderline') return `RPI ${rpi.toFixed(2)}, in the ${RPI_HYPO.toFixed(1)}–${(RPI_REGEN - 0.01).toFixed(2)} borderline band`;
+      return `RPI ${rpi.toFixed(2)}, at or above the ${RPI_REGEN.toFixed(1)} regenerative threshold`;
+    }
+
+    // Reference-profile database (see provenance note on the page: several ranges are generic)
+    // All internal cutoffs in g/dL (Hb), % (Hct), fL (MCV), x10^6/uL (RBC)
+    const REFERENCE_PROFILES = {
+      india: {
+        name: 'India — WHO-based generic profile (no India-specific source cited)',
+        shortName: 'India (WHO-based)',
+        citationUrl: 'https://www.who.int/publications/i/item/9789240088542',
+        mcvRange: [80, 96],
+        arcRange: [25, 100],
+        demographics: {
+          female: { label: 'Adult Non-Pregnant Female (≥15y)', hbRange: [12.0, 15.0], hbAnemiaCutoff: 12.0, hctRange: [36.0, 46.0], rbcRange: [3.8, 4.8], crcNormHct: 42.0 },
+          male:   { label: 'Adult Male (≥15y)',                 hbRange: [13.0, 17.0], hbAnemiaCutoff: 13.0, hctRange: [40.0, 50.0], rbcRange: [4.5, 5.5], crcNormHct: 45.0 },
+          preg1:  { label: 'Pregnant — 1st Trimester (<13w)',   hbRange: [11.0, 14.5], hbAnemiaCutoff: 11.0, hctRange: [33.0, 44.0], rbcRange: [3.5, 4.6], crcNormHct: 38.0 },
+          preg2:  { label: 'Pregnant — 2nd Trimester (14–27w)', hbRange: [10.5, 14.0], hbAnemiaCutoff: 10.5, hctRange: [32.0, 42.0], rbcRange: [3.4, 4.5], crcNormHct: 37.0 },
+          preg3:  { label: 'Pregnant — 3rd Trimester (≥28w)',   hbRange: [11.0, 14.5], hbAnemiaCutoff: 11.0, hctRange: [33.0, 44.0], rbcRange: [3.5, 4.6], crcNormHct: 38.0 },
+          child:  { label: 'Child (5–11 yrs)',                  hbRange: [11.5, 15.5], hbAnemiaCutoff: 11.5, hctRange: [34.0, 44.0], rbcRange: [4.0, 5.2], crcNormHct: 40.0 },
+          peds623:  { label: 'Child (6–23 months)',  hbRange: [10.5, 12.7], hbAnemiaCutoff: 10.5, hctRange: [30.8, 37.9], rbcRange: [3.97, 5.07], crcNormHct: 34.0 },
+          peds2459: { label: 'Child (24–59 months)', hbRange: [11.0, 14.0], hbAnemiaCutoff: 11.0, hctRange: [33.0, 41.0], rbcRange: [3.9, 5.1], crcNormHct: 38.0 }
+        }
+      },
+      usa: {
+        name: 'USA — Mayo Clinic Laboratories adult ranges',
+        shortName: 'USA (Mayo adult)',
+        citationUrl: 'https://www.mayocliniclabs.com/test-catalog/Overview/CBC',
+        mcvRange: [78.2, 97.9],
+        arcRange: [25, 100],
+        demographics: {
+          female: { label: 'Adult Non-Pregnant Female (≥15y)', hbRange: [11.6, 15.0], hbAnemiaCutoff: 12.0, hctRange: [35.5, 44.9], rbcRange: [3.92, 5.13], crcNormHct: 42.0 },
+          male:   { label: 'Adult Male (≥15y)',                 hbRange: [13.2, 16.6], hbAnemiaCutoff: 13.2, hctRange: [38.3, 48.6], rbcRange: [4.35, 5.65], crcNormHct: 45.0 },
+          preg1:  { label: 'Pregnant — 1st Trimester (<13w)',   hbRange: [11.0, 14.5], hbAnemiaCutoff: 11.0, hctRange: [33.0, 44.0], rbcRange: [3.5, 4.6], crcNormHct: 38.0 },
+          preg2:  { label: 'Pregnant — 2nd Trimester (14–27w)', hbRange: [10.5, 14.0], hbAnemiaCutoff: 10.5, hctRange: [32.0, 42.0], rbcRange: [3.4, 4.5], crcNormHct: 37.0 },
+          preg3:  { label: 'Pregnant — 3rd Trimester (≥28w)',   hbRange: [11.0, 14.5], hbAnemiaCutoff: 11.0, hctRange: [33.0, 44.0], rbcRange: [3.5, 4.6], crcNormHct: 38.0 },
+          child:  { label: 'Child (5–11 yrs)',                  hbRange: [11.5, 15.5], hbAnemiaCutoff: 11.5, hctRange: [34.0, 44.0], rbcRange: [4.0, 5.2], crcNormHct: 40.0 },
+          peds623:  { label: 'Child (6–23 months)',  hbRange: [10.5, 12.7], hbAnemiaCutoff: 10.5, hctRange: [30.8, 37.9], rbcRange: [3.97, 5.07], crcNormHct: 34.0 },
+          peds2459: { label: 'Child (24–59 months)', hbRange: [11.0, 14.0], hbAnemiaCutoff: 11.0, hctRange: [33.0, 41.0], rbcRange: [3.9, 5.1], crcNormHct: 38.0 }
+        }
+      },
+      eu: {
+        name: 'EU / UK — WHO-based generic profile (no BSH/EFLM ranges cited)',
+        shortName: 'EU/UK (WHO-based)',
+        citationUrl: 'https://www.who.int/publications/i/item/9789240088542',
+        mcvRange: [80, 100],
+        arcRange: [25, 105],
+        demographics: {
+          female: { label: 'Adult Non-Pregnant Female (≥15y)', hbRange: [12.0, 15.0], hbAnemiaCutoff: 12.0, hctRange: [36.0, 46.0], rbcRange: [3.8, 4.8], crcNormHct: 42.0 },
+          male:   { label: 'Adult Male (≥15y)',                 hbRange: [13.0, 17.0], hbAnemiaCutoff: 13.0, hctRange: [40.0, 50.0], rbcRange: [4.5, 5.5], crcNormHct: 45.0 },
+          preg1:  { label: 'Pregnant — 1st Trimester (<13w)',   hbRange: [11.0, 14.5], hbAnemiaCutoff: 11.0, hctRange: [33.0, 44.0], rbcRange: [3.5, 4.6], crcNormHct: 38.0 },
+          preg2:  { label: 'Pregnant — 2nd Trimester (14–27w)', hbRange: [10.5, 14.0], hbAnemiaCutoff: 10.5, hctRange: [32.0, 42.0], rbcRange: [3.4, 4.5], crcNormHct: 37.0 },
+          preg3:  { label: 'Pregnant — 3rd Trimester (≥28w)',   hbRange: [11.0, 14.5], hbAnemiaCutoff: 11.0, hctRange: [33.0, 44.0], rbcRange: [3.5, 4.6], crcNormHct: 38.0 },
+          child:  { label: 'Child (5–11 yrs)',                  hbRange: [11.5, 15.5], hbAnemiaCutoff: 11.5, hctRange: [34.0, 44.0], rbcRange: [4.0, 5.2], crcNormHct: 40.0 },
+          peds623:  { label: 'Child (6–23 months)',  hbRange: [10.5, 12.7], hbAnemiaCutoff: 10.5, hctRange: [30.8, 37.9], rbcRange: [3.97, 5.07], crcNormHct: 34.0 },
+          peds2459: { label: 'Child (24–59 months)', hbRange: [11.0, 14.0], hbAnemiaCutoff: 11.0, hctRange: [33.0, 41.0], rbcRange: [3.9, 5.1], crcNormHct: 38.0 }
+        }
+      },
+      who: {
+        name: 'WHO 2024 Hb cutoffs (other ranges generic)',
+        shortName: 'WHO (2024)',
+        citationUrl: 'https://www.who.int/publications/i/item/9789240088542',
+        mcvRange: [80, 100],
+        arcRange: [25, 100],
+        demographics: {
+          female: { label: 'Adult Non-Pregnant Female (≥15y)', hbRange: [12.0, 15.5], hbAnemiaCutoff: 12.0, hctRange: [36.0, 46.0], rbcRange: [3.8, 5.0], crcNormHct: 42.0 },
+          male:   { label: 'Adult Male (≥15y)',                 hbRange: [13.0, 17.0], hbAnemiaCutoff: 13.0, hctRange: [39.0, 50.0], rbcRange: [4.4, 5.6], crcNormHct: 45.0 },
+          preg1:  { label: 'Pregnant — 1st Trimester (<13w)',   hbRange: [11.0, 14.5], hbAnemiaCutoff: 11.0, hctRange: [33.0, 44.0], rbcRange: [3.5, 4.6], crcNormHct: 38.0 },
+          preg2:  { label: 'Pregnant — 2nd Trimester (14–27w)', hbRange: [10.5, 14.0], hbAnemiaCutoff: 10.5, hctRange: [32.0, 42.0], rbcRange: [3.4, 4.5], crcNormHct: 37.0 },
+          preg3:  { label: 'Pregnant — 3rd Trimester (≥28w)',   hbRange: [11.0, 14.5], hbAnemiaCutoff: 11.0, hctRange: [33.0, 44.0], rbcRange: [3.5, 4.6], crcNormHct: 38.0 },
+          child:  { label: 'Child (5–11 yrs)',                  hbRange: [11.5, 15.5], hbAnemiaCutoff: 11.5, hctRange: [34.0, 44.0], rbcRange: [4.0, 5.2], crcNormHct: 40.0 },
+          peds623:  { label: 'Child (6–23 months)',  hbRange: [10.5, 12.7], hbAnemiaCutoff: 10.5, hctRange: [30.8, 37.9], rbcRange: [3.97, 5.07], crcNormHct: 34.0 },
+          peds2459: { label: 'Child (24–59 months)', hbRange: [11.0, 14.0], hbAnemiaCutoff: 11.0, hctRange: [33.0, 41.0], rbcRange: [3.9, 5.1], crcNormHct: 38.0 }
+        }
+      }
+    };
+
+    // WHO 2024 severity bands (Table 3): Hb below sevModerate = moderate, below sevSevere = severe (g/dL)
+    const WHO_SEVERITY = {
+      female:   { sevModerate: 11.0, sevSevere: 8.0 },
+      male:     { sevModerate: 11.0, sevSevere: 8.0 },
+      preg1:    { sevModerate: 10.0, sevSevere: 7.0 },
+      preg2:    { sevModerate: 9.5,  sevSevere: 7.0 },
+      preg3:    { sevModerate: 10.0, sevSevere: 7.0 },
+      child:    { sevModerate: 11.0, sevSevere: 8.0 },
+      adol:     { sevModerate: 11.0, sevSevere: 8.0 },
+      peds623:  { sevModerate: 9.5,  sevSevere: 7.0 },
+      peds2459: { sevModerate: 10.0, sevSevere: 7.0 }
+    };
+    Object.values(REFERENCE_PROFILES).forEach(p => {
+      // Adolescents 12–14 y: WHO 2024 Hb cutoff <12.0 g/dL (girls and boys); other ranges generic
+      p.demographics.adol = { label: 'Adolescent (12–14 yrs)', hbRange: [12.0, 16.0], hbAnemiaCutoff: 12.0, hctRange: [36.0, 46.0], rbcRange: [4.1, 5.3], crcNormHct: 41.0 };
+      // Infants <6 months: WHO publishes no cutoff; physiological nadir makes adult logic unsafe -> interpretation withheld
+      p.demographics.infant = { label: 'Infant (<6 months) — not supported', hbRange: [9.0, 14.0], hbAnemiaCutoff: 9.0, hctRange: [28.0, 42.0], rbcRange: [3.0, 5.0], crcNormHct: 35.0, unsupported: true };
+      Object.entries(p.demographics).forEach(([k, d]) => { if (WHO_SEVERITY[k]) Object.assign(d, WHO_SEVERITY[k]); });
+    });
+
+    // 9 Clinical & Edge-Case Presets (Canonical Conventional Units)
+    const CLINICAL_PRESETS = {
+      ida:             { hb: 8.8,  hct: 26.0, mcv: 72.0, retic: 2.2,  rbc: 4.10, rethe: 20.5, irf: 10.5 },
+      thal:            { hb: 10.4, hct: 32.0, mcv: 64.0, retic: 2.8,  rbc: 5.65, rethe: 21.0, irf: 12.0 },
+      basic_lab:       { hb: 8.5,  hct: 25.0, mcv: 71.0, retic: 1.8,  rbc: 3.90, rethe: null, irf: null },
+      aiha:            { hb: 7.8,  hct: 24.0, mcv: 108.0,retic: 18.5, rbc: 2.30, rethe: 33.0, irf: 34.0 },
+      post_tx:         { hb: 8.9,  hct: 27.0, mcv: 76.0, retic: 4.2,  rbc: 3.80, rethe: 30.5, irf: 28.5 },
+      sepsis:          { hb: 9.6,  hct: 29.0, mcv: 88.0, retic: 1.9,  rbc: 3.30, rethe: 24.0, irf: 13.5 },
+      mds:             { hb: 8.2,  hct: 25.0, mcv: 104.0,retic: 1.6,  rbc: 2.40, rethe: 31.5, irf: 24.5 },
+      critical_hct:    { hb: 4.1,  hct: 12.0, mcv: 68.0, retic: 1.5,  rbc: 1.85, rethe: 18.5, irf: 14.0 },
+      cold_agglutinin: { hb: 9.5,  hct: 19.0, mcv: 118.0,retic: 6.5,  rbc: 1.60, rethe: 32.0, irf: 22.0 }
+    };
+
+    // Application State (Canonical values kept in conventional units; null when blank)
+    const state = {
+      region: 'who',
+      demographic: 'female',
+      unitSystem: 'conventional', // 'conventional' | 'si'
+      crcMode: 'standard45',      // 'standard45' | 'sexAdjusted'
+      activePreset: 'ida',
+      checkedSteps: new Set(),
+      // Canonical Lab Values (null if blank)
+      hb: 8.8,
+      hct: 26.0,
+      mcv: 72.0,
+      retic: 2.2,
+      rbc: 4.10,
+      rethe: 20.5,
+      irf: 10.5,
+      wbc: null,
+      plt: null,
+      rdw: null,
+      // Governance stamp
+      reviewerName: '',
+      reviewerReg: '',
+      reviewerInst: ''
+    };
+
+    // 5 Core Clinical Pitfalls with Citations
+    const CLINICAL_PITFALLS = [
+      {
+        id: 'ferritin_acute_phase',
+        title: '1. Inflammation Masks Iron Deficiency (Ferritin is an Acute-Phase Reactant)',
+        citeLabel: 'Camaschella NEJM 2015 ↗',
+        citeUrl: 'https://pubmed.ncbi.nlm.nih.gov/25946282/',
+        body: 'In infection, chronic kidney disease (CKD), autoimmune flares, or malignancy, hepcidin surges and serum ferritin rises. A "normal" ferritin up to 70–100 ng/mL does NOT exclude iron deficiency in inflamed patients.',
+        safeguard: 'Order Transferrin Saturation (TSAT <20% confirms iron-restricted erythropoiesis) + CRP/ESR, and check Ret-He (<28 pg), which reflects real-time marrow iron incorporation over the last 48 hours.',
+        isTriggered: (m) => m.valid && m.rpi < 2.2 && (m.mcv < 80 || (m.rethe !== null && m.rethe < 28))
+      },
+      {
+        id: 'thal_trait_india',
+        title: '2. β-Thalassemia Trait vs. Iron Deficiency (High Prevalence in India & Mediterranean)',
+        citeLabel: 'Mentzer 1973 / Sehgal 2015 ↗',
+        citeUrl: 'https://pubmed.ncbi.nlm.nih.gov/26275252/',
+        body: 'Both β-thalassemia minor and IDA present with microcytic hypochromic indices (low MCV) and low Ret-He (<28 pg). Prescribing prolonged empiric iron to a thalassemia carrier causes iatrogenic iron overload.',
+        safeguard: 'Check RBC count, Mentzer Index (MCV/RBC <13 favors Thal trait), and Sehgal Index (MCV²/RBC <972 favors Thal trait). Confirm with Hb HPLC (HbA2 >3.5% diagnoses β-Thalassemia trait).',
+        isTriggered: (m) => m.valid && (m.mcv < 80 || (m.mentzer !== null && m.mentzer < 14))
+      },
+      {
+        id: 'mixed_b12_iron',
+        title: '3. Mixed Nutritional Deficiency Produces a Falsely Normal MCV',
+        citeLabel: 'Textbook principle — no primary citation yet',
+        citeUrl: '',
+        body: 'Combined Iron Deficiency (microcytic) + Vitamin B12 or Folate Deficiency (macrocytic) mathematically cancel out, producing a normal MCV (80–96 fL) with a hypoproliferative RPI (<2.0).',
+        safeguard: 'Check RDW-CV (markedly elevated >15% in mixed deficiency) and inspect the Peripheral Blood Smear for a dimorphic red cell population plus hypersegmented neutrophils.',
+        isTriggered: (m) => m.valid && m.isAnemic && m.mcv >= 80 && m.mcv <= 100 && m.rpi < RPI_HYPO && (m.rdw === null || m.rdw > RDW_HIGH)
+      },
+      {
+        id: 'ckd_transfusion_hepcidin',
+        title: '4. Recent Transfusion, CKD & Acute Sepsis Hepcidin Blockade',
+        citeLabel: 'Brugnara, Clin Lab Haematol 2006 ↗',
+        citeUrl: 'https://pubmed.ncbi.nlm.nih.gov/16999719/',
+        body: 'Packed RBC transfusion within 4–12 weeks masks endogenous MCV, HbA2, and Ret-He. Acute sepsis triggers a rapid hepcidin blockade that drops Ret-He (<28 pg) within 48 hours while mature RBC MCV remains normal.',
+        safeguard: 'Always confirm 90-day transfusion history before interpreting CBC or HPLC; in normocytic anemia with low Ret-He (<28 pg), suspect acute functional iron restriction.',
+        isTriggered: (m) => m.valid && m.isAnemic && ((m.mcv >= 80 && m.rethe !== null && m.rethe < 28) || m.rpi < 1.5)
+      },
+      {
+        id: 'early_tx_surge',
+        title: '5. Early Treatment Window (48–72 Hours Post IV/Oral Iron, B12, or EPO)',
+        citeLabel: 'Buttarello & Plebani, AJCP 2008 ↗',
+        citeUrl: 'https://pubmed.ncbi.nlm.nih.gov/18550479/',
+        body: 'Within 48–72 hours of initiating iron, Vitamin B12, folate, or EPO, young RNA-rich reticulocytes surge (IRF >14%) and Ret-He normalizes (≥28 pg) several days before Hemoglobin, MCV, or RPI rise.',
+        safeguard: 'Verify if hematinic therapy was started in the past 7 days. High IRF + normalized Ret-He in an anemic patient indicates early therapeutic response rather than primary myelodysplasia.',
+        isTriggered: (m) => m.valid && m.irf !== null && m.irf > 14 && m.rpi < 2.5
+      }
+    ];
+
+    // =====================================================================
+    // LOCAL-EXECUTION NOTICE (informational only; it verifies nothing)
+    // =====================================================================
+    function updateConnectionBadge() {
+      const dot = document.getElementById('offline-dot');
+      const text = document.getElementById('offline-status-text');
+      if (!navigator.onLine) {
+        dot.style.backgroundColor = '#38bdf8';
+        text.textContent = 'Offline — runs locally, no patient data sent';
+      } else {
+        dot.style.backgroundColor = '#34d399';
+        text.textContent = 'Runs locally — no patient data sent';
+      }
+    }
+    window.addEventListener('online', () => { updateConnectionBadge(); loadRegistry(); });
+    window.addEventListener('offline', () => { updateConnectionBadge(); loadRegistry(); });
+
+    // =====================================================================
+    // CONTEXT, UNIT & DEMOGRAPHIC HANDLERS (LOSSLESS MID-ENTRY SWITCHING)
+    // =====================================================================
+    function onContextChange() {
+      readDomInputsToState();
+      state.region = document.getElementById('select-region').value;
+      state.demographic = document.getElementById('select-demographic').value;
+      evaluateAndRender();
+    }
+
+    function setCrcMode(mode) {
+      readDomInputsToState();
+      state.crcMode = mode;
+      document.getElementById('seg-crc-45').classList.toggle('active', mode === 'standard45');
+      document.getElementById('seg-crc-sex').classList.toggle('active', mode === 'sexAdjusted');
+      evaluateAndRender();
+    }
+
+    function setUnitSystem(targetMode) {
+      if (state.unitSystem === targetMode) return;
+      // First capture current DOM values into canonical state
+      readDomInputsToState();
+      state.unitSystem = targetMode;
+
+      document.getElementById('seg-unit-conv').classList.toggle('active', targetMode === 'conventional');
+      document.getElementById('seg-unit-si').classList.toggle('active', targetMode === 'si');
+
+      const isSI = targetMode === 'si';
+      document.getElementById('unit-conversion-note').textContent = isSI ? 'g/L • L/L • fmol' : 'g/dL • % • pg';
+      document.getElementById('unit-badge-top').textContent = isSI ? 'SI Units' : 'Conventional';
+
+      document.getElementById('unit-hb').textContent = isSI ? 'g/L' : 'g/dL';
+      document.getElementById('unit-hct').textContent = isSI ? 'L/L' : '%';
+      document.getElementById('unit-rbc').textContent = isSI ? '×10¹²/L' : '×10⁶/µL';
+      document.getElementById('unit-rethe').textContent = isSI ? 'fmol' : 'pg';
+      document.getElementById('unit-wbc').textContent = isSI ? '×10⁹/L' : '×10³/µL';
+      document.getElementById('unit-plt').textContent = isSI ? '×10⁹/L' : '×10³/µL';
+
+      document.getElementById('input-hb').step = isSI ? '1' : '0.1';
+      document.getElementById('input-hct').step = isSI ? '0.01' : '0.5';
+      document.getElementById('input-rethe').step = isSI ? '0.05' : '0.5';
+
+      // Write converted values cleanly back to DOM (preserving blanks)
+      writeStateToDomInputs();
+      evaluateAndRender();
+    }
+
+    function parseNullableFloat(rawStr) {
+      if (rawStr === null || rawStr === undefined) return null;
+      const trimmed = String(rawStr).trim();
+      if (trimmed === '') return null;
+      const num = Number(trimmed);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function readDomInputsToState() {
+      const isSI = state.unitSystem === 'si';
+      const rawHb = parseNullableFloat(document.getElementById('input-hb').value);
+      const rawHct = parseNullableFloat(document.getElementById('input-hct').value);
+      const rawMcv = parseNullableFloat(document.getElementById('input-mcv').value);
+      const rawRetic = parseNullableFloat(document.getElementById('input-retic').value);
+      const rawRbc = parseNullableFloat(document.getElementById('input-rbc').value);
+      const rawRethe = parseNullableFloat(document.getElementById('input-rethe').value);
+      const rawIrf = parseNullableFloat(document.getElementById('input-irf').value);
+      state.wbc = parseNullableFloat(document.getElementById('input-wbc').value);
+      state.plt = parseNullableFloat(document.getElementById('input-plt').value);
+      state.rdw = parseNullableFloat(document.getElementById('input-rdw').value);
+
+      state.hb = rawHb === null ? null : (isSI ? rawHb / 10.0 : rawHb);
+
+      if (rawHct === null) {
+        state.hct = null;
+      } else if (isSI) {
+        // In SI mode, normal L/L is <= 1.0 (e.g., 0.26). If clinician types 26 in SI mode, handle gracefully
+        state.hct = rawHct <= 1.2 ? rawHct * 100.0 : rawHct;
+      } else {
+        // In Conventional mode, if clinician types 0.26 L/L, keep raw if <=0 or convert only if obvious fraction?
+        // Actually in conventional mode, let's keep exact number so Hct 0 or 12% is tested accurately!
+        state.hct = rawHct;
+      }
+
+      state.mcv = rawMcv;
+      state.retic = rawRetic;
+      state.rbc = rawRbc;
+      state.rethe = rawRethe === null ? null : (isSI ? rawRethe / PG_TO_FMOL : rawRethe);
+      state.irf = rawIrf;
+    }
+
+    function writeStateToDomInputs() {
+      const isSI = state.unitSystem === 'si';
+      document.getElementById('input-hb').value = state.hb === null ? '' : (isSI ? Math.round(state.hb * 10) : Number(state.hb.toFixed(1)));
+      document.getElementById('input-hct').value = state.hct === null ? '' : (isSI ? Number((state.hct / 100.0).toFixed(2)) : Number(state.hct.toFixed(1)));
+      document.getElementById('input-mcv').value = state.mcv === null ? '' : Number(state.mcv.toFixed(1));
+      document.getElementById('input-retic').value = state.retic === null ? '' : Number(state.retic.toFixed(1));
+      document.getElementById('input-rbc').value = state.rbc === null ? '' : Number(state.rbc.toFixed(2));
+      document.getElementById('input-rethe').value = state.rethe === null ? '' : (isSI ? Number((state.rethe * PG_TO_FMOL).toFixed(2)) : Number(state.rethe.toFixed(1)));
+      document.getElementById('input-irf').value = state.irf === null ? '' : Number(state.irf.toFixed(1));
+      document.getElementById('input-wbc').value = state.wbc === null ? '' : Number(state.wbc.toFixed(1));
+      document.getElementById('input-plt').value = state.plt === null ? '' : Math.round(state.plt);
+      document.getElementById('input-rdw').value = state.rdw === null ? '' : Number(state.rdw.toFixed(1));
+    }
+
+    function onUserManualInput() {
+      state.activePreset = null;
+      syncPresetChips();
+      readDomInputsToState();
+      evaluateAndRender();
+    }
+
+    function autoFillHctFromHb() {
+      readDomInputsToState();
+      if (state.hb !== null && state.hb > 0) {
+        state.hct = Number((state.hb * 3.0).toFixed(1));
+        writeStateToDomInputs();
+        evaluateAndRender();
+      }
+    }
+
+    function clearOptionalFields() {
+      state.rethe = null;
+      state.irf = null;
+      state.wbc = null;
+      state.plt = null;
+      state.rdw = null;
+      state.activePreset = null;
+      writeStateToDomInputs();
+      syncPresetChips();
+      evaluateAndRender();
+    }
+
+    function clearAllInputsForBlankTest() {
+      state.hb = null;
+      state.hct = null;
+      state.mcv = null;
+      state.retic = null;
+      state.rbc = null;
+      state.rethe = null;
+      state.irf = null;
+      state.wbc = null;
+      state.plt = null;
+      state.rdw = null;
+      state.activePreset = null;
+      writeStateToDomInputs();
+      syncPresetChips();
+      evaluateAndRender();
+    }
+
+    function loadPreset(key) {
+      const p = CLINICAL_PRESETS[key];
+      if (!p) return;
+      state.activePreset = key;
+      state.checkedSteps.clear();
+      state.hb = p.hb;
+      state.hct = p.hct;
+      state.mcv = p.mcv;
+      state.retic = p.retic;
+      state.rbc = p.rbc;
+      state.rethe = p.rethe;
+      state.irf = p.irf;
+      state.wbc = p.wbc ?? null;
+      state.plt = p.plt ?? null;
+      state.rdw = p.rdw ?? null;
+      writeStateToDomInputs();
+      syncPresetChips();
+      evaluateAndRender();
+    }
+
+    function syncPresetChips() {
+      document.querySelectorAll('#preset-bar .preset-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-preset') === state.activePreset);
+      });
+    }
+
+    // =====================================================================
+    // STRICT VALIDATION, DEMOGRAPHIC REFERENCE & CALCULATION ENGINE
+    // =====================================================================
+    function evaluatePatientState() {
+      const std = REFERENCE_PROFILES[state.region] || REFERENCE_PROFILES.who;
+      const demo = std.demographics[state.demographic] || std.demographics.female;
+      const normHctDenom = state.crcMode === 'sexAdjusted' ? demo.crcNormHct : 45.0;
+
+      if (demo.unsupported) {
+        return { valid: false, unsupported: true, missingCore: [], outOfBoundsErrors: [], invalidFieldIds: [], std, demo, normHctDenom };
+      }
+
+      const missingCore = [];
+      if (state.hb === null) missingCore.push('Hemoglobin (Hb)');
+      if (state.hct === null) missingCore.push('Hematocrit (Hct)');
+      if (state.mcv === null) missingCore.push('MCV');
+      if (state.retic === null) missingCore.push('Reticulocyte %');
+
+      const outOfBoundsErrors = [];
+      const invalidFieldIds = [];
+      const check = (val, lo, hi, msg, id) => { if (val !== null && (val < lo || val > hi)) { outOfBoundsErrors.push(msg); invalidFieldIds.push(id); } };
+
+      check(state.hb, 1.2, 26.0, `Hemoglobin (${state.hb?.toFixed(1)} g/dL) is outside physiological bounds (1.2–26.0 g/dL).`, 'field-wrap-hb');
+      check(state.hct, 4.0, 78.0, `Hematocrit (${state.hct?.toFixed(1)}%) is outside physiological bounds (4.0%–78.0%).`, 'field-wrap-hct');
+      check(state.mcv, 38.0, 165.0, `MCV (${state.mcv?.toFixed(1)} fL) is outside physiological bounds (38–165 fL).`, 'field-wrap-mcv');
+      if (state.retic !== null && (state.retic <= 0 || state.retic > 65.0)) {
+        outOfBoundsErrors.push(`Reticulocyte % (${state.retic.toFixed(1)}%) must be between 0.05% and 65.0%.`);
+        invalidFieldIds.push('field-wrap-retic');
+      }
+      if (state.rbc !== null && (state.rbc <= 0.2 || state.rbc > 11.0)) {
+        outOfBoundsErrors.push(`RBC Count (${state.rbc.toFixed(2)} ×10⁶/µL) is outside physiological bounds (0.2–11.0).`);
+        invalidFieldIds.push('field-wrap-rbc');
+      }
+      check(state.rethe, 8.0, 55.0, `Ret-He (${state.rethe?.toFixed(1)} pg) is outside analyzer bounds (8.0–55.0 pg).`, 'field-wrap-rethe');
+      check(state.irf, 0, 85.0, `IRF (${state.irf?.toFixed(1)}%) is outside analyzer bounds (0%–85%).`, 'field-wrap-irf');
+      check(state.wbc, 0.1, 500.0, `WBC (${state.wbc?.toFixed(1)} ×10⁹/L) is outside plausible bounds (0.1–500).`, 'field-wrap-wbc');
+      check(state.plt, 1, 3000, `Platelets (${state.plt?.toFixed(0)} ×10⁹/L) are outside plausible bounds (1–3000).`, 'field-wrap-plt');
+      check(state.rdw, 8.0, 40.0, `RDW-CV (${state.rdw?.toFixed(1)}%) is outside analyzer bounds (8–40%).`, 'field-wrap-rdw');
+
+      if (missingCore.length > 0 || outOfBoundsErrors.length > 0) {
+        return { valid: false, missingCore, outOfBoundsErrors, invalidFieldIds, std, demo, normHctDenom };
+      }
+
+      const { hb, hct, mcv, retic, rbc, rethe, irf, wbc, plt, rdw } = state;
+
+      // 1. Maturation time factor. Primary = continuous linear interpolation through Hillman & Finch's anchor
+      //    points (45%->1.0, 35%->1.5, 25%->2.0, 15%->2.5 d), capped [1.0, 2.5]. The banded table is kept for comparison.
+      const matCont = Math.max(1.0, Math.min(2.5, 1.0 + 0.05 * (45.0 - hct)));
+      let matBand, matBandLabel;
+      if (hct >= 40.0) { matBand = 1.0; matBandLabel = 'Hct ≥40%'; }
+      else if (hct >= 30.0) { matBand = 1.5; matBandLabel = 'Hct 30–39.9%'; }
+      else if (hct >= 20.0) { matBand = 2.0; matBandLabel = 'Hct 20–29.9%'; }
+      else { matBand = 2.5; matBandLabel = 'Hct <20%'; }
+
+      // 2. CRC & RPI (primary RPI uses the continuous factor; no step change at band edges)
+      const crc = retic * (hct / normHctDenom);
+      const rpi = crc / matCont;
+      const rpiBand = crc / matBand;
+      const rpiCont = rpi; // kept for backward compatibility
+
+      // 3. Implied MCHC plausibility (rule of three)
+      const impliedMchc = (hb / hct) * 100.0;
+      const hasMchcDiscordance = impliedMchc < MCHC_MIN || impliedMchc > MCHC_MAX;
+
+      // 4. RBC, ARC, Mentzer, Sehgal
+      const rbcEstimated = rbc === null ? ((hct * 10.0) / mcv) : null;
+      const effectiveRbc = rbc !== null ? rbc : rbcEstimated;
+      const arc_k_ul = (retic / 100.0) * effectiveRbc * 1000.0; // x10^3/uL == x10^9/L
+      const mentzer = rbc !== null ? (mcv / rbc) : null;
+      const sehgal = rbc !== null ? ((mcv * mcv) / rbc) : null;
+
+      // 5. Anemia (WHO defines anemia by Hb; low Hct with normal Hb is flagged separately)
+      const anemicByHb = hb < demo.hbAnemiaCutoff;
+      const isAnemic = anemicByHb || hct < demo.hctRange[0];
+      const isCriticalAnemia = hb < 5.0 || hct < 15.0;
+      let anemiaSeverity = 'Non-anemic (Hb at or above cutoff)';
+      if (isAnemic) {
+        const f = v => v.toFixed(1);
+        if (isCriticalAnemia) anemiaSeverity = 'Critical anemia (tool alert: Hb <5.0 g/dL or Hct <15%)';
+        else if (!anemicByHb) anemiaSeverity = `Low Hct with Hb ≥${f(demo.hbAnemiaCutoff)} g/dL — verify (WHO defines anemia by Hb)`;
+        else if (hb < demo.sevSevere) anemiaSeverity = `WHO severe anemia (Hb <${f(demo.sevSevere)} g/dL)`;
+        else if (hb < demo.sevModerate) anemiaSeverity = `WHO moderate anemia (Hb ${f(demo.sevSevere)}–${f(demo.sevModerate - 0.1)} g/dL)`;
+        else anemiaSeverity = `WHO mild anemia (Hb ${f(demo.sevModerate)}–${f(demo.hbAnemiaCutoff - 0.1)} g/dL)`;
+      }
+
+      const isMicrocytic = mcv < std.mcvRange[0];
+      const isMacrocytic = mcv > std.mcvRange[1];
+
+      // 6. Other cell lines (optional)
+      const isLeukopenic = wbc !== null && wbc < WBC_LOW;
+      const isThrombocytopenic = plt !== null && plt < PLT_LOW;
+      const lowLines = [isAnemic ? 'anemia' : null, isLeukopenic ? 'leukopenia' : null, isThrombocytopenic ? 'thrombocytopenia' : null].filter(Boolean);
+      const cytopeniaClass = lowLines.length === 3 ? 'pancytopenia' : (lowLines.length === 2 ? 'bicytopenia' : null);
+      const rdwHigh = rdw !== null && rdw > RDW_HIGH;
+
+      return {
+        valid: true, missingCore: [], outOfBoundsErrors: [], invalidFieldIds: [],
+        std, demo, normHctDenom,
+        hb, hct, mcv, retic, rbc, rethe, irf, wbc, plt, rdw,
+        matBand, matBandLabel, matCont,
+        crc, rpi, rpiBand, rpiCont,
+        impliedMchc, hasMchcDiscordance,
+        rbcEstimated, effectiveRbc, arc_k_ul, mentzer, sehgal,
+        isAnemic, anemicByHb, anemiaSeverity, isCriticalAnemia, isMicrocytic, isMacrocytic,
+        isLeukopenic, isThrombocytopenic, lowLines, cytopeniaClass, rdwHigh
+      };
+    }
+
+    // =====================================================================
+    // CLINICAL PATTERN CLASSIFICATION ENGINE
+    // =====================================================================
+    function thalCalloutText(m) {
+      const sehgalTxt = m.sehgal < 972
+        ? `Sehgal ${Math.round(m.sehgal)} (<972, concordant)`
+        : `Sehgal ${Math.round(m.sehgal)} (≥972, discordant — favours iron deficiency)`;
+      const upper = m.demo.rbcRange[1];
+      const rbcTxt = m.rbc > upper
+        ? `RBC ${m.rbc.toFixed(2)} ×10⁶/µL, above the reference upper limit (${upper.toFixed(1)})`
+        : `RBC ${m.rbc.toFixed(2)} ×10⁶/µL (not above the reference upper limit of ${upper.toFixed(1)})`;
+      const rdwTxt = m.rdw !== null
+        ? ` RDW-CV ${m.rdw.toFixed(1)}% (${m.rdwHigh ? 'raised, which favours iron deficiency' : 'not raised, which is more typical of thalassemia trait'}).`
+        : '';
+      return `β-thalassemia trait alert: Mentzer ${m.mentzer.toFixed(1)} (<13); ${sehgalTxt}; ${rbcTxt}.${rdwTxt} Order Hb HPLC (HbA2) before prolonged iron therapy. These indices are screening aids only, and iron deficiency can coexist with thalassemia trait.`;
+    }
+
+    function buildDiagnosticDecision(m) {
+      const isSI = state.unitSystem === 'si';
+      const retheText = m.rethe !== null
+        ? (isSI ? `${(m.rethe * PG_TO_FMOL).toFixed(2)} fmol (${m.rethe.toFixed(1)} pg)` : `${m.rethe.toFixed(1)} pg`)
+        : 'Not reported';
+      const arcTxt = `ARC ${m.arc_k_ul.toFixed(1)} ×10³/µL`;
+      const isThalLikely = m.mentzer !== null && m.isMicrocytic && m.mentzer < 13.0;
+
+      // 0. Pre-analytical guard: implausible implied MCHC -> red-cell indices unreliable -> no pattern
+      if (m.hasMchcDiscordance) {
+        const high = m.impliedMchc > MCHC_MAX;
+        return {
+          theme: 'alert-warning', badgeClass: 'badge-amber',
+          category: 'Interpretation withheld — pre-analytical check',
+          headline: `Implied MCHC ${m.impliedMchc.toFixed(1)} g/dL — red-cell indices unreliable, no pattern assigned`,
+          explanation: `Hb ${m.hb.toFixed(1)} g/dL and Hct ${m.hct.toFixed(1)}% are inconsistent (expected Hct ≈ Hb × 3). Hct, MCV, RBC and every index derived from them (CRC, RPI, ARC, Mentzer) cannot be trusted until the sample is re-run. ${high ? 'A high implied MCHC suggests red-cell agglutination (cold agglutinins), lipemia, or a data-entry error.' : 'A low implied MCHC suggests a data-entry error or sample dilution.'}`,
+          secondaryCallout: null,
+          steps: [
+            { priority: 'Pre-analytical', title: high ? 'Warm the EDTA sample to 37 °C for 15–30 min and re-run the CBC' : 'Re-check the transcribed Hb and Hct values', detail: high ? 'Cold agglutinins clump red cells at room temperature, falsely lowering RBC and Hct and raising MCV and MCHC. Re-entering the warmed values allows interpretation.' : 'Confirm units (g/dL vs g/L; % vs L/L) and the analyzer printout.' },
+            { priority: 'Pre-analytical', title: 'Check the sample for lipemia, hemolysis, icterus or a very high WBC', detail: 'These interfere with Hb or Hct measurement. Plasma replacement or a manual spun Hct may be needed.' },
+            { priority: 'First-Line', title: 'Peripheral blood smear: look for red-cell agglutination', detail: 'Agglutination on the smear supports cold-reactive antibodies; spherocytes suggest a true high MCHC.' },
+            ...(high ? [{ priority: 'Conditional', title: 'DAT (C3d) and cold agglutinin titre if agglutination is confirmed', detail: 'Evaluates cold agglutinin disease or syndrome (e.g. Mycoplasma, EBV, lymphoproliferative disorders).' }] : [])
+          ]
+        };
+      }
+
+      // 1. Non-anemic: RPI is not interpretable without anemia; classify by ARC, Ret-He and MCV
+      if (!m.isAnemic) {
+        if (m.arc_k_ul > 100) {
+          return {
+            theme: 'alert-sky', badgeClass: 'badge-sky',
+            category: 'Reticulocytosis without anemia',
+            headline: 'Raised reticulocyte output with Hb in range — consider compensated hemolysis or recovery',
+            explanation: `Hb ${m.hb.toFixed(1)} g/dL is at or above the ${m.std.shortName} cutoff (${m.demo.hbAnemiaCutoff.toFixed(1)} g/dL), but ${arcTxt} exceeds 100. RPI is not used because it is defined only for anemia.`,
+            secondaryCallout: isThalLikely ? thalCalloutText(m) : null,
+            steps: [
+              { priority: 'First-Line', title: 'Peripheral blood smear', detail: 'Look for spherocytes, elliptocytes, bite cells or target cells (compensated hereditary hemolysis, G6PD deficiency, hemoglobinopathy).' },
+              { priority: 'First-Line', title: 'Hemolysis panel: LDH, haptoglobin, unconjugated bilirubin', detail: 'Normal results make ongoing hemolysis unlikely.' },
+              { priority: 'Clinical Check', title: 'Recent bleeding, hematinic treatment or altitude exposure', detail: 'Recovery after blood loss or replacement therapy raises reticulocytes before Hb normalizes.' },
+              { priority: 'Follow-Up', title: 'Repeat CBC and reticulocyte count in 2–4 weeks', detail: 'Persistent reticulocytosis without explanation warrants hematology review.' }
+            ]
+          };
+        }
+        if ((m.rethe !== null && m.rethe < 28.0) || m.isMicrocytic) {
+          return {
+            theme: 'alert-warning', badgeClass: 'badge-amber',
+            category: isThalLikely ? 'Microcytosis without anemia — suspect thalassemia trait' : 'Iron-restricted erythropoiesis without anemia',
+            headline: isThalLikely
+              ? 'Microcytosis with Mentzer <13 and Hb in range — suspect thalassemia trait'
+              : 'Iron-restricted erythropoiesis without anemia — possible latent iron deficiency',
+            explanation: `Hb ${m.hb.toFixed(1)} g/dL is at or above the ${m.std.shortName} cutoff (${m.demo.hbAnemiaCutoff.toFixed(1)} g/dL), but ${m.rethe !== null && m.rethe < 28.0 ? `reticulocyte hemoglobin is low (Ret-He ${retheText} < 28 pg)` : 'red cells are microcytic'} with MCV ${m.mcv.toFixed(0)} fL. RPI is not used because it is defined only for anemia.`,
+            secondaryCallout: isThalLikely ? thalCalloutText(m) : null,
+            steps: [
+              { priority: 'First-Line', title: 'Serum ferritin + transferrin saturation', detail: 'Ferritin <30 ng/mL (tool threshold; WHO 2020: <15 µg/L) supports iron depletion. With inflammation, ferritin <100 ng/mL and TSAT <20% suggest iron restriction.' },
+              { priority: 'First-Line', title: 'CRP or ESR', detail: 'Acute-phase ferritin elevation can mask iron deficiency; inflammation also lowers Ret-He.' },
+              { priority: isThalLikely ? 'HIGH PRIORITY' : 'Conditional', title: 'Hemoglobin HPLC / capillary electrophoresis (HbA2, HbF, variants)', detail: isThalLikely ? 'Mentzer <13 with microcytosis: quantify HbA2 (>3.5% supports β-thalassemia trait) before prescribing iron.' : 'Order if microcytosis persists after iron repletion, or family/regional history suggests thalassemia or HbE.' },
+              { priority: 'Etiology', title: 'Assess source of iron loss or poor intake when depletion is confirmed', detail: 'Menstrual history, pregnancy, blood donation, diet, celiac screen; GI evaluation in men and post-menopausal women.' }
+            ]
+          };
+        }
+        return {
+          theme: 'alert-emerald', badgeClass: 'badge-emerald',
+          category: 'Balanced steady-state erythropoiesis',
+          headline: `Non-anemic for ${m.demo.label} (${m.std.shortName})`,
+          explanation: `Hb ${m.hb.toFixed(1)} g/dL is at or above the anemia cutoff (${m.demo.hbAnemiaCutoff.toFixed(1)} g/dL), ${arcTxt} is not raised${m.rethe !== null ? `, and Ret-He is ${retheText}` : ''}.`,
+          secondaryCallout: null,
+          steps: [
+            { priority: 'Routine', title: 'No anemia work-up required on these values', detail: 'Indices are within the selected reference limits.' },
+            { priority: 'Preventive', title: 'Consider serum ferritin if at high risk of latent iron depletion', detail: 'Menstruating women, pregnancy, regular blood donors: ferritin below the lab/clinical threshold (tool: 30 ng/mL; WHO 2020: <15 µg/L) suggests non-anemic iron depletion.' }
+          ]
+        };
+      }
+
+      // Secondary callouts for anemic patients
+      let secondaryCallout = null;
+      if (isThalLikely) {
+        secondaryCallout = thalCalloutText(m);
+      } else if (!m.isMicrocytic && m.rethe !== null && m.rethe < 28.0) {
+        secondaryCallout = `Functional iron restriction signature: mature RBC MCV is ${m.mcv.toFixed(0)} fL (not microcytic), but newly formed reticulocytes are iron-restricted (Ret-He ${retheText} < 28 pg). Typical of acute inflammation (hepcidin surge), early iron deficiency, or functional iron deficiency on ESA therapy.`;
+      } else if (!m.isMicrocytic && m.rdwHigh && rpiZone(m.rpi) !== 'regen') {
+        secondaryCallout = `Mixed red-cell population possible: RDW-CV ${m.rdw.toFixed(1)}% (>${RDW_HIGH}) with MCV ${m.mcv.toFixed(0)} fL. Combined iron and B12/folate deficiency can produce a normal MCV; review the smear for a dimorphic picture.`;
+      } else if (Math.abs(m.rpi - RPI_HYPO) < 0.2 || Math.abs(m.rpi - RPI_REGEN) < 0.2 || rpiZone(m.rpi) !== rpiZone(m.rpiBand)) {
+        secondaryCallout = `Near a decision threshold: ${rpiText(m.rpi)} (continuous maturation ${m.matCont.toFixed(2)} d); the banded textbook table gives RPI ${m.rpiBand.toFixed(2)} (${m.matBand.toFixed(1)} d). Interpret alongside ${arcTxt}.`;
+      }
+
+      // 2. Regenerative response
+      const viaRpi = m.rpi >= RPI_REGEN;
+      const viaArc = !viaRpi && m.arc_k_ul >= ARC_REGEN && m.rpi >= RPI_HYPO;
+      if (viaRpi || viaArc) {
+        return {
+          theme: 'alert-critical', badgeClass: 'badge-rose',
+          category: viaRpi
+            ? `Regenerative (RPI ${m.rpi.toFixed(2)} ≥ ${RPI_REGEN.toFixed(1)})`
+            : `Regenerative (ARC ${m.arc_k_ul.toFixed(0)} ≥ ${ARC_REGEN} with RPI ${m.rpi.toFixed(2)} ≥ ${RPI_HYPO.toFixed(1)})`,
+          headline: 'Regenerative marrow response — suspect hemolysis or recent hemorrhage',
+          explanation: `Marrow output is increased (${rpiText(m.rpi)}; ${arcTxt}${m.irf !== null ? `, IRF ${m.irf.toFixed(1)}%` : ''}). The marrow is compensating for peripheral red-cell destruction or blood loss.`,
+          secondaryCallout,
+          steps: [
+            { priority: 'STAT / First-Line', title: 'Peripheral blood smear review', detail: 'Schistocytes (TTP/HUS/DIC), spherocytes (warm AIHA / hereditary spherocytosis), bite/blister cells (G6PD deficiency), sickle cells, or malaria.' },
+            { priority: 'First-Line', title: 'Hemolysis panel: LDH, haptoglobin, unconjugated bilirubin', detail: 'Raised LDH, low haptoglobin (<25 mg/dL) and indirect hyperbilirubinemia support hemolysis.' },
+            { priority: 'First-Line', title: 'Direct antiglobulin test (IgG and C3d)', detail: 'Separates autoimmune hemolysis (warm IgG or cold C3d) from hereditary or mechanical causes.' },
+            { priority: 'Clinical Check', title: 'Assess for acute or subacute blood loss', detail: 'Reticulocytosis peaks 4–7 days after GI, obstetric, trauma or retroperitoneal hemorrhage.' },
+            { priority: 'Targeted', title: 'G6PD assay, EMA binding / osmotic fragility, or Hb HPLC', detail: 'If DAT is negative and the smear suggests an enzymopathy, membranopathy or hemoglobinopathy.' }
+          ]
+        };
+      }
+
+      // 3. Discordant high IRF with non-regenerative RPI
+      if (m.irf !== null && m.irf > 14.0) {
+        const isPostTxSurge = m.mcv < 86 && m.rethe !== null && m.rethe >= 28.0;
+        if (isPostTxSurge) {
+          return {
+            theme: 'alert-sky', badgeClass: 'badge-sky',
+            category: 'Early regenerative surge (high IRF + replete Ret-He)',
+            headline: 'Early marrow response (48–72 h after iron/hematinic therapy) vs. dyserythropoiesis',
+            explanation: `${rpiText(m.rpi)} and MCV ${m.mcv.toFixed(0)} fL remain low, but immature reticulocytes have risen (IRF ${m.irf.toFixed(1)}% > 14%) with normal reticulocyte hemoglobin (Ret-He ${retheText} ≥ 28 pg).`,
+            secondaryCallout,
+            steps: [
+              { priority: 'Medication Check', title: 'Confirm iron, B12, folate or ESA started in the past 2–7 days', detail: 'IRF and Ret-He rise within 48–72 h of effective replacement, 5–7 days before Hb rises.' },
+              { priority: 'Follow-Up', title: 'Repeat CBC and reticulocyte count in 7 days', detail: 'Confirm the reticulocyte peak and a subsequent Hb rise (about 1 g/dL every 2–3 weeks).' },
+              { priority: 'If Untreated', title: 'Work up ineffective erythropoiesis / thalassemia intermedia', detail: 'Without recent hematinics, high IRF with a low RPI suggests intramedullary precursor loss.' }
+            ]
+          };
+        }
+        return {
+          theme: 'alert-purple', badgeClass: 'badge-purple',
+          category: 'High IRF with non-regenerative RPI (ineffective erythropoiesis)',
+          headline: 'Inadequate output with high IRF — suspect ineffective erythropoiesis',
+          explanation: `Effective red-cell output is not increased (${rpiText(m.rpi)}), yet the immature reticulocyte fraction is raised (IRF ${m.irf.toFixed(1)}% > 14%). Erythroid precursors proliferate but are lost in the marrow before release.`,
+          secondaryCallout,
+          steps: [
+            { priority: 'First-Line', title: 'Serum vitamin B12 and folate', detail: 'Megaloblastic anemia causes intramedullary hemolysis with macro-ovalocytes and hypersegmented neutrophils.' },
+            { priority: 'First-Line', title: 'Peripheral smear with WBC and platelet review', detail: 'Dysplastic neutrophils (hypogranular, pseudo-Pelger-Huët), basophilic stippling, dimorphic red cells, and other cytopenias.' },
+            { priority: 'Hematology', title: 'Bone marrow aspirate and biopsy, iron stain, karyotype/NGS', detail: 'If B12/folate are normal: evaluate for MDS, ring sideroblasts or congenital dyserythropoietic anemia.' }
+          ]
+        };
+      }
+
+      // 4. Non-regenerative + iron-restricted (low Ret-He or microcytic)
+      if ((m.rethe !== null && m.rethe < 28.0) || m.isMicrocytic) {
+        return {
+          theme: 'alert-warning', badgeClass: 'badge-amber',
+          category: isThalLikely ? 'Microcytic, non-regenerative — suspect thalassemia trait' : 'Non-regenerative + iron-restricted',
+          headline: isThalLikely
+            ? 'Microcytic anemia with Mentzer <13 — distinguish β-thalassemia trait from iron deficiency'
+            : 'Non-regenerative anemia with iron-restricted erythropoiesis',
+          explanation: `Marrow output is not appropriately increased (${rpiText(m.rpi)}) with ${m.rethe !== null && m.rethe < 28.0 ? `iron-restricted reticulocyte hemoglobin (Ret-He ${retheText} < 28 pg)` : 'microcytic indices'} and MCV ${m.mcv.toFixed(0)} fL.`,
+          secondaryCallout,
+          steps: [
+            { priority: 'First-Line', title: 'Serum ferritin + transferrin saturation (TSAT = iron / TIBC)', detail: 'Ferritin <30 ng/mL (tool threshold; WHO 2020 uses <15 µg/L) supports absolute iron deficiency. In inflammation/CKD, ferritin <100 ng/mL with TSAT <20% suggests iron restriction (WHO 2020: <70 µg/L with inflammation).' },
+            { priority: 'First-Line', title: 'CRP or ESR', detail: 'Prevents false reassurance from an acute-phase rise in ferritin.' },
+            { priority: isThalLikely ? 'HIGH PRIORITY' : 'Conditional', title: 'Hemoglobin HPLC / capillary electrophoresis (HbA2, HbF, variants)', detail: isThalLikely
+                ? `Mentzer ${m.mentzer.toFixed(1)} (<13), Sehgal ${Math.round(m.sehgal)} (${m.sehgal < 972 ? '<972' : '≥972'}): quantify HbA2 (>3.5% supports β-thalassemia trait). Iron deficiency can lower HbA2, so repeat after repletion if borderline.`
+                : 'Order if Mentzer <13, microcytosis fails to respond to iron, or regional/family history suggests thalassemia or HbE.' },
+            { priority: 'Etiology', title: 'Evaluate the source of blood or iron loss', detail: 'Menstrual history, occult GI loss (FIT / bidirectional endoscopy in men and post-menopausal women), celiac screen, diet.' }
+          ]
+        };
+      }
+
+      // 5. Non-regenerative normocytic / macrocytic with replete or unknown iron
+      const isSevereReticulopenia = m.arc_k_ul < ARC_SEVERE_LOW && (m.irf === null || m.irf < 3.0);
+      const otherLines = [m.isLeukopenic ? `WBC ${m.wbc.toFixed(1)}` : null, m.isThrombocytopenic ? `platelets ${m.plt.toFixed(0)}` : null].filter(Boolean);
+      const countsKnown = m.wbc !== null && m.plt !== null;
+      const shape = m.isMacrocytic ? 'Macrocytic' : 'Normocytic';
+      return {
+        theme: isSevereReticulopenia ? 'alert-critical' : 'alert-sky',
+        badgeClass: isSevereReticulopenia ? 'badge-rose' : 'badge-sky',
+        category: isSevereReticulopenia ? `Severe reticulocytopenia (ARC <${ARC_SEVERE_LOW} ×10⁹/L)` : `Non-regenerative ${shape.toLowerCase()} pattern`,
+        headline: isSevereReticulopenia
+          ? `Severely reduced erythropoiesis — rule out aplastic anemia, PRCA or marrow infiltration${otherLines.length ? ' (with ' + m.lowLines.slice(1).join(' and ') + ')' : ''}`
+          : `Non-regenerative ${shape.toLowerCase()} anemia with normal/unknown cellular iron`,
+        explanation: `Red-cell production is inadequate (${rpiText(m.rpi)}; ${arcTxt}) with ${m.isMacrocytic ? 'macrocytic' : 'normocytic'} MCV ${m.mcv.toFixed(0)} fL${m.rethe !== null ? ` and normal Ret-He (${retheText})` : ''}.${isSevereReticulopenia ? (countsKnown ? (otherLines.length ? ` Other cytopenias present: ${otherLines.join(', ')} ×10⁹/L.` : ' WBC and platelets are not low, which favours pure red-cell aplasia over aplastic anemia.') : ' Enter WBC and platelets to assess for bi- or pancytopenia.') : ''}`,
+        secondaryCallout,
+        steps: [
+          { priority: 'First-Line', title: 'Vitamin B12 and serum folate', detail: 'Essential in macrocytic or normocytic mixed deficiency; add methylmalonic acid / homocysteine if borderline.' },
+          { priority: 'First-Line', title: 'Renal function (creatinine, eGFR) and thyroid function (TSH, free T4)', detail: 'Evaluates EPO-deficient CKD anemia and hypothyroidism.' },
+          { priority: 'First-Line', title: 'Iron studies (ferritin, TSAT) + peripheral blood smear', detail: 'Rules out masked combined iron + B12 deficiency and checks for dysplasia, blasts or rouleaux.' },
+          { priority: isSevereReticulopenia ? 'URGENT HEMATOLOGY' : 'Escalation', title: 'Bone marrow aspirate and trephine biopsy + parvovirus B19 PCR', detail: isSevereReticulopenia
+              ? `ARC ${m.arc_k_ul.toFixed(1)} ×10⁹/L is below ${ARC_SEVERE_LOW} (severe aplastic anemia reticulocyte criterion). Urgently evaluate for aplastic anemia, pure red-cell aplasia, or leukemic/myelophthisic infiltration.`
+              : 'Indicated if bicytopenia/pancytopenia is present or the non-invasive work-up is unrevealing.' }
+        ]
+      };
+    }
+
+    // =====================================================================
+    // RENDER UI, SVG CHART & EMR SUMMARY
+    // =====================================================================
+    function evaluateAndRender() {
+      const m = evaluatePatientState();
+      const isSI = state.unitSystem === 'si';
+
+      // Update Top Context Bar Hints
+      const cutoffStr = isSI ? `${Math.round(m.demo.hbAnemiaCutoff * 10)} g/L` : `${m.demo.hbAnemiaCutoff.toFixed(1)} g/dL`;
+      document.getElementById('active-hb-cutoff-hint').textContent = m.demo.unsupported ? 'No WHO cutoff' : `Anemia <${cutoffStr}`;
+      document.getElementById('sex-hct-denom-label').textContent = `${m.demo.crcNormHct.toFixed(0)}%`;
+      document.getElementById('active-standard-summary').textContent = `Active Standard: ${m.std.name} • ${m.demo.label}`;
+      document.getElementById('provenance-profile-badge').textContent = `Profile: ${m.std.shortName}`;
+
+      // Update Field Reference Labels dynamically
+      document.getElementById('ref-hb').textContent = isSI
+        ? `Ref: ${Math.round(m.demo.hbRange[0] * 10)}–${Math.round(m.demo.hbRange[1] * 10)} g/L`
+        : `Ref: ${m.demo.hbRange[0].toFixed(1)}–${m.demo.hbRange[1].toFixed(1)} g/dL`;
+      document.getElementById('ref-hct').textContent = isSI
+        ? `Ref: ${(m.demo.hctRange[0] / 100).toFixed(2)}–${(m.demo.hctRange[1] / 100).toFixed(2)} L/L`
+        : `Ref: ${m.demo.hctRange[0].toFixed(1)}–${m.demo.hctRange[1].toFixed(1)}%`;
+      document.getElementById('ref-mcv').textContent = `Ref: ${m.std.mcvRange[0]}–${m.std.mcvRange[1]} fL`;
+      document.getElementById('ref-rbc').textContent = `Ref: ${m.demo.rbcRange[0].toFixed(1)}–${m.demo.rbcRange[1].toFixed(1)}`;
+      document.getElementById('ref-rethe').textContent = isSI ? 'Ref: 1.74–2.17 fmol' : 'Ref: 28.0–35.0 pg';
+      if (m.demo.unsupported) ['ref-hb', 'ref-hct', 'ref-rbc'].forEach(id => { document.getElementById(id).textContent = 'Ref: age-specific — use lab interval'; });
+
+      // Clear previous invalid field highlights
+      ['field-wrap-hb', 'field-wrap-hct', 'field-wrap-mcv', 'field-wrap-retic', 'field-wrap-rbc', 'field-wrap-rethe', 'field-wrap-irf', 'field-wrap-wbc', 'field-wrap-plt', 'field-wrap-rdw'].forEach(id => {
+        document.getElementById(id).classList.remove('invalid-field');
+      });
+
+      const alertsZone = document.getElementById('validation-alerts-zone');
+      alertsZone.innerHTML = '';
+
+      // HANDLE INCOMPLETE OR OUT-OF-BOUNDS EDGE CASES GRACEFULLY (NO NaN!)
+      if (!m.valid) {
+        m.invalidFieldIds.forEach(id => document.getElementById(id).classList.add('invalid-field'));
+
+        document.getElementById('kpi-val-rpi').textContent = '—';
+        document.getElementById('kpi-val-crc').textContent = '—';
+        document.getElementById('kpi-val-arc').textContent = '—';
+        document.getElementById('kpi-val-mentzer').textContent = '—';
+        document.getElementById('kpi-badge-rpi').textContent = 'Awaiting Input';
+        document.getElementById('formula-sub-rpi').textContent = 'Enter valid Hb, Hct, MCV & Retic %';
+        document.getElementById('formula-sub-crc').textContent = 'Enter valid Hct & Retic %';
+        document.getElementById('formula-sub-arc').textContent = 'Awaiting valid inputs';
+        document.getElementById('formula-sub-mentzer').textContent = 'Awaiting valid inputs';
+
+        const banner = document.getElementById('primary-pattern-banner');
+        banner.className = 'alert-banner alert-warning';
+        document.getElementById('pattern-category-pill').textContent = 'Input Validation Guardrail Active';
+        document.getElementById('pattern-anemia-grade').textContent = 'Calculation Paused';
+
+        if (m.unsupported) {
+          document.getElementById('pattern-category-pill').textContent = 'Age group not supported';
+          document.getElementById('pattern-anemia-grade').textContent = 'Interpretation withheld';
+          document.getElementById('pattern-headline').textContent = 'Interpretation withheld for infants under 6 months';
+          document.getElementById('pattern-explanation').textContent = 'WHO publishes no hemoglobin cutoff for infants under 6 months, and the physiological nadir, fetal hemoglobin and rapidly changing reticulocyte counts make adult RPI and index logic unsafe. Use age-specific laboratory intervals and pediatric hematology guidance.';
+        } else if (m.outOfBoundsErrors.length > 0) {
+          document.getElementById('pattern-headline').textContent = 'Physiological Range Error — Please Verify Highlighted Lab Values';
+          document.getElementById('pattern-explanation').innerHTML = m.outOfBoundsErrors.map(e => `&bull; ${e}`).join('<br>');
+        } else {
+          document.getElementById('pattern-headline').textContent = 'Awaiting Complete Core Patient Numbers';
+          document.getElementById('pattern-explanation').textContent = `Please enter: ${m.missingCore.join(', ')} to compute RPI and diagnostic workup.`;
+        }
+        document.getElementById('pattern-secondary-callout').classList.add('hidden');
+        document.getElementById('pattern-secondary-callout').textContent = '';
+        document.getElementById('next-steps-container').innerHTML = '<div style="font-size:12px; color:var(--text-muted); padding:8px 0;">Next-step diagnostic orders will appear automatically once valid core numbers are entered.</div>';
+        document.getElementById('emr-note-output').value = m.unsupported
+          ? 'Reticulocyte CDS: interpretation withheld — infants under 6 months are outside the supported age range.'
+          : 'Awaiting valid core laboratory inputs (Hb, Hct, MCV, Reticulocyte %)...';
+        renderPitfalls(m);
+        renderSvgChart(m);
+        return;
+      }
+
+      // VALID INPUTS: Update Input Badges
+      const flagHb = document.getElementById('flag-hb');
+      if (m.hb < 5.0) {
+        flagHb.textContent = 'Critical (<5.0)';
+        flagHb.className = 'badge badge-rose';
+      } else if (m.anemicByHb && m.hb < m.demo.sevSevere) {
+        flagHb.textContent = `Severe (<${m.demo.sevSevere.toFixed(1)})`;
+        flagHb.className = 'badge badge-rose';
+      } else if (m.isAnemic) {
+        flagHb.textContent = `Anemic (<${m.demo.hbAnemiaCutoff.toFixed(1)})`;
+        flagHb.className = 'badge badge-amber';
+      } else {
+        flagHb.textContent = 'Normal Hb';
+        flagHb.className = 'badge badge-emerald';
+      }
+
+      const flagMcv = document.getElementById('flag-mcv');
+      if (m.isMicrocytic) {
+        flagMcv.textContent = `Microcytic (<${m.std.mcvRange[0]})`;
+        flagMcv.className = 'badge badge-amber';
+      } else if (m.isMacrocytic) {
+        flagMcv.textContent = `Macrocytic (>${m.std.mcvRange[1]})`;
+        flagMcv.className = 'badge badge-purple';
+      } else {
+        flagMcv.textContent = 'Normocytic';
+        flagMcv.className = 'badge badge-emerald';
+      }
+
+      // Check Critical Severe Anemia (<15% Hct or <5.0 g/dL Hb)
+      if (m.isCriticalAnemia) {
+        const critDiv = document.createElement('div');
+        critDiv.className = 'alert-banner alert-critical';
+        critDiv.innerHTML = `
+          <div style="font-weight: 800; font-size: 13px; margin-bottom: 3px;">
+            CRITICAL VALUE ALERT: Severe Life-Threatening Anemia (Hb ${m.hb.toFixed(1)} g/dL, Hct ${m.hct.toFixed(1)}%)
+          </div>
+          <div style="font-size: 12px;">
+            Assess hemodynamic stability, cardiopulmonary decompensation, and urgent packed RBC transfusion requirement immediately. Note: Always draw EDTA/serum tubes for iron, B12/folate, smear, and HPLC <strong>prior to transfusing</strong>. At Hct ≤15%, the Hillman maturation time factor reaches its physiological plateau of 2.5 days.
+          </div>
+        `;
+        alertsZone.appendChild(critDiv);
+      }
+
+      // Check Hb-to-Hct Rule of 3 / Implied MCHC Discordance
+      if (m.hasMchcDiscordance) {
+        const mchcDiv = document.createElement('div');
+        mchcDiv.className = 'alert-banner alert-warning';
+        mchcDiv.innerHTML = `
+          <div style="font-weight: 800; font-size: 13px; margin-bottom: 3px;">
+            Pre-analytical check: implied MCHC ${m.impliedMchc.toFixed(1)} g/dL (expected ${MCHC_MIN}–${MCHC_MAX}) — pattern withheld
+          </div>
+          <div style="font-size: 12px;">
+            Hemoglobin (${m.hb.toFixed(1)} g/dL) and Hematocrit (${m.hct.toFixed(1)}%) deviate markedly from <code>Hct ≈ Hb × 3</code>.
+            ${m.impliedMchc > 37.5
+              ? '<strong>High Implied MCHC (>37.5 g/dL):</strong> Strongly check for a data-entry typo, <strong>Cold Agglutinin Disease</strong> (autoagglutinated RBCs cause falsely low automated RBC &amp; Hct), severe lipemia/icterus, or marked spherocytosis. Warm the EDTA tube to 37°C and rerun.'
+              : '<strong>Low Implied MCHC (<26.5 g/dL):</strong> Check for a data-entry typo in Hb or Hct, severe extreme hypochromia, or sample dilution.'}
+          </div>
+        `;
+        alertsZone.appendChild(mchcDiv);
+      }
+
+      // Bi- / pancytopenia (needs optional WBC and platelets)
+      if (m.cytopeniaClass) {
+        const cytDiv = document.createElement('div');
+        cytDiv.className = `alert-banner ${m.cytopeniaClass === 'pancytopenia' ? 'alert-critical' : 'alert-warning'}`;
+        const parts = [m.isAnemic ? `Hb ${m.hb.toFixed(1)} g/dL` : null, m.isLeukopenic ? `WBC ${m.wbc.toFixed(1)} ×10⁹/L (<${WBC_LOW})` : null, m.isThrombocytopenic ? `platelets ${m.plt.toFixed(0)} ×10⁹/L (<${PLT_LOW})` : null].filter(Boolean);
+        cytDiv.innerHTML = `
+          <div style="font-weight: 800; font-size: 13px; margin-bottom: 3px;">${m.cytopeniaClass === 'pancytopenia' ? 'Pancytopenia' : 'Bicytopenia'}: ${parts.join(', ')}</div>
+          <div style="font-size: 12px;">More than one cell line is low, so an isolated red-cell explanation is unlikely. Review the smear (blasts, dysplasia, leukoerythroblastic picture), check B12/folate, drugs, viral serology (HIV, hepatitis, parvovirus B19) and liver/spleen size, and refer to hematology; marrow examination is usually needed if unexplained. WBC threshold is a generic adult limit; use age-specific intervals in children.</div>
+        `;
+        alertsZone.appendChild(cytDiv);
+      }
+
+      // Update Maturation Factor Tier Highlights
+      document.getElementById('mat-band-summary-badge').textContent = `${m.matCont.toFixed(2)} d continuous (table: ${m.matBand.toFixed(1)} d, ${m.matBandLabel})`;
+      document.getElementById('tier-cell-10').classList.toggle('active', m.matBand === 1.0);
+      document.getElementById('tier-cell-15').classList.toggle('active', m.matBand === 1.5);
+      document.getElementById('tier-cell-20').classList.toggle('active', m.matBand === 2.0);
+      document.getElementById('tier-cell-25').classList.toggle('active', m.matBand === 2.5);
+      document.getElementById('continuous-rpi-note').textContent = `banded table ${m.matBand.toFixed(1)} d → RPI ${m.rpiBand.toFixed(2)}`;
+
+      // Update KPI Boxes
+      document.getElementById('kpi-val-rpi').textContent = m.rpi.toFixed(2);
+      document.getElementById('kpi-sub-rpi').innerHTML = `Banded-table RPI: <strong>${m.rpiBand.toFixed(2)}</strong> (${m.matBand.toFixed(1)} d)`;
+      document.getElementById('formula-sub-rpi').textContent = `= ${m.crc.toFixed(2)}% / ${m.matCont.toFixed(2)} d = ${m.rpi.toFixed(2)}`;
+      const rpiBadge = document.getElementById('kpi-badge-rpi');
+      if (m.hasMchcDiscordance) {
+        rpiBadge.textContent = 'Unreliable — re-run sample';
+        rpiBadge.className = 'badge badge-amber';
+      } else if (!m.isAnemic) {
+        rpiBadge.textContent = 'Not applicable (no anemia)';
+        rpiBadge.className = 'badge';
+      } else if (rpiZone(m.rpi) === 'hypo') {
+        rpiBadge.textContent = `Hypoproliferative (<${RPI_HYPO.toFixed(1)})`;
+        rpiBadge.className = 'badge badge-rose';
+      } else if (rpiZone(m.rpi) === 'borderline') {
+        rpiBadge.textContent = `Borderline (${RPI_HYPO.toFixed(1)}–${(RPI_REGEN - 0.01).toFixed(2)})`;
+        rpiBadge.className = 'badge badge-amber';
+      } else {
+        rpiBadge.textContent = `Regenerative (≥${RPI_REGEN.toFixed(1)})`;
+        rpiBadge.className = 'badge badge-emerald';
+      }
+
+      document.getElementById('kpi-val-crc').textContent = `${m.crc.toFixed(2)}%`;
+      document.getElementById('kpi-badge-crc').textContent = `Base Hct ${m.normHctDenom.toFixed(0)}%`;
+      document.getElementById('kpi-sub-crc').innerHTML = `Implied MCHC: <strong>${m.impliedMchc.toFixed(1)} g/dL</strong> ${m.hasMchcDiscordance ? '(implausible — re-run sample)' : '(OK)'}`;
+      document.getElementById('formula-sub-crc').textContent = `= ${m.retic.toFixed(1)}% × (${m.hct.toFixed(1)} / ${m.normHctDenom.toFixed(0)}) = ${m.crc.toFixed(2)}%`;
+
+      // ARC KPI
+      const arcUnit = isSI ? '×10⁹/L' : '×10³/µL';
+      document.getElementById('kpi-val-arc').textContent = `${m.arc_k_ul.toFixed(1)} ${arcUnit}`;
+      if (m.rbc !== null) {
+        document.getElementById('kpi-sub-arc').textContent = `${Math.round(m.arc_k_ul * 1000).toLocaleString()} /µL (Exact from RBC)`;
+        document.getElementById('formula-sub-arc').textContent = `= (${m.retic.toFixed(1)}/100) × ${m.rbc.toFixed(2)} = ${m.arc_k_ul.toFixed(1)} ${arcUnit}`;
+      } else {
+        document.getElementById('kpi-sub-arc').innerHTML = `Estimated from Hct/MCV (RBC ≈ ${m.rbcEstimated.toFixed(2)})`;
+        document.getElementById('formula-sub-arc').textContent = `= (${m.retic.toFixed(1)}/100) × ${m.rbcEstimated.toFixed(2)} [est] = ${m.arc_k_ul.toFixed(1)}`;
+      }
+      const arcBadge = document.getElementById('kpi-badge-arc');
+      if (m.arc_k_ul >= 100) {
+        arcBadge.textContent = 'Regenerative (≥100)';
+        arcBadge.className = 'badge badge-emerald';
+      } else if (m.arc_k_ul < 25) {
+        arcBadge.textContent = 'Reticulocytopenia (<25)';
+        arcBadge.className = 'badge badge-rose';
+      } else {
+        arcBadge.textContent = 'Sub-maximal (<100)';
+        arcBadge.className = 'badge badge-amber';
+      }
+
+      // Mentzer & Sehgal KPI
+      const mentzerBadge = document.getElementById('kpi-badge-mentzer');
+      if (m.mentzer !== null) {
+        document.getElementById('kpi-val-mentzer').textContent = m.mentzer.toFixed(1);
+        document.getElementById('kpi-sub-sehgal').innerHTML = `Sehgal (MCV²/RBC): <strong>${Math.round(m.sehgal)}</strong> (${m.sehgal < 972 ? '<972 Thal' : '>972 IDA'})`;
+        document.getElementById('formula-sub-mentzer').textContent = `= ${m.mcv.toFixed(1)} / ${m.rbc.toFixed(2)} = ${m.mentzer.toFixed(1)}`;
+        if (m.isMicrocytic) {
+          if (m.mentzer < 13.0) {
+            mentzerBadge.textContent = '<13 (Suspect β-Thal!)';
+            mentzerBadge.className = 'badge badge-rose';
+          } else {
+            mentzerBadge.textContent = '>13 (Favors IDA)';
+            mentzerBadge.className = 'badge badge-amber';
+          }
+        } else {
+          mentzerBadge.textContent = 'Non-Microcytic';
+          mentzerBadge.className = 'badge badge-sky';
+        }
+      } else {
+        document.getElementById('kpi-val-mentzer').textContent = 'Enter RBC';
+        document.getElementById('kpi-sub-sehgal').textContent = 'Enter RBC count above to compute Mentzer & Sehgal';
+        document.getElementById('formula-sub-mentzer').textContent = 'Requires direct RBC count';
+        mentzerBadge.textContent = 'RBC Optional';
+        mentzerBadge.className = 'badge badge-sky';
+      }
+
+      // Panel Completeness Badge
+      const compBadge = document.getElementById('panel-completeness-badge');
+      if (m.rethe !== null || m.irf !== null) {
+        compBadge.textContent = 'Extended Retic Panel Active';
+        compBadge.className = 'badge badge-emerald';
+      } else {
+        compBadge.textContent = 'Basic CBC + Retic % Mode';
+        compBadge.className = 'badge badge-amber';
+      }
+
+      // Render Primary Pattern Decision
+      const decision = buildDiagnosticDecision(m);
+      const banner = document.getElementById('primary-pattern-banner');
+      banner.className = `alert-banner ${decision.theme}`;
+      const catPill = document.getElementById('pattern-category-pill');
+      catPill.textContent = decision.category;
+      catPill.className = `badge ${decision.badgeClass}`;
+      document.getElementById('pattern-anemia-grade').textContent = m.anemiaSeverity;
+      document.getElementById('pattern-headline').textContent = decision.headline;
+      document.getElementById('pattern-explanation').textContent = decision.explanation;
+
+      const secCallout = document.getElementById('pattern-secondary-callout');
+      if (decision.secondaryCallout) {
+        secCallout.classList.remove('hidden');
+        secCallout.textContent = decision.secondaryCallout;
+      } else {
+        secCallout.classList.add('hidden');
+        secCallout.textContent = '';
+      }
+
+      // Render Next Steps Checklist
+      const stepsCont = document.getElementById('next-steps-container');
+      stepsCont.innerHTML = '';
+      decision.steps.forEach((s, idx) => {
+        const isChecked = state.checkedSteps.has(s.title);
+        const div = document.createElement('label');
+        div.className = `step-item ${isChecked ? 'checked' : ''}`;
+        const pBadgeClass = (s.priority.includes('STAT') || s.priority.includes('URGENT') || s.priority.includes('HIGH'))
+          ? 'badge-rose'
+          : (s.priority.includes('First-Line') ? 'badge-sky' : 'badge-amber');
+
+        div.innerHTML = `
+          <input type="checkbox" ${isChecked ? 'checked' : ''} style="margin-top: 3px; width: 16px; height: 16px; cursor: pointer;" />
+          <div style="flex: 1;">
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <span class="badge ${pBadgeClass}">${s.priority}</span>
+              <span style="font-size: 13px; font-weight: 700; color: var(--text-main);">${s.title}</span>
+            </div>
+            <div style="font-size: 12px; color: var(--text-secondary); margin-top: 3px;">${s.detail}</div>
+          </div>
+        `;
+        div.querySelector('input').addEventListener('change', (e) => {
+          if (e.target.checked) state.checkedSteps.add(s.title);
+          else state.checkedSteps.delete(s.title);
+          evaluateAndRender();
+        });
+        stepsCont.appendChild(div);
+      });
+
+      // Render Pitfalls, SVG Chart & EMR Note
+      renderPitfalls(m);
+      renderSvgChart(m);
+      renderEmrNote(m, decision);
+    }
+
+    function renderPitfalls(m) {
+      const container = document.getElementById('pitfalls-list-container');
+      container.innerHTML = '';
+
+      const evaluated = CLINICAL_PITFALLS.map(p => ({
+        ...p,
+        active: Boolean(m.valid && !m.hasMchcDiscordance && p.isTriggered(m))
+      })).sort((a, b) => Number(b.active) - Number(a.active));
+
+      const activeCount = evaluated.filter(p => p.active).length;
+      document.getElementById('triggered-pitfalls-badge').textContent = `${activeCount} Triggered by Current Numbers`;
+
+      evaluated.forEach(p => {
+        const box = document.createElement('div');
+        box.style.cssText = p.active
+          ? 'padding: 12px 14px; border-radius: 12px; background-color: var(--amber-bg); border: 1px solid var(--amber-border); border-left: 5px solid var(--amber-badge);'
+          : 'padding: 11px 14px; border-radius: 12px; background-color: var(--bg-subtle); border: 1px solid var(--border-light); opacity: 0.85;';
+        box.innerHTML = `
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+            <span style="font-size: 13px; font-weight: 700; color: var(--text-main);">${p.title}</span>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              ${p.active ? '<span class="badge badge-amber">Active Alert</span>' : '<span class="badge badge-sky">Reference</span>'}
+              ${p.citeUrl ? `<a href="${p.citeUrl}" target="_blank" rel="noopener noreferrer" class="cite-link">${p.citeLabel}</a>` : `<span style="font-size: 11px; color: var(--text-muted);">${p.citeLabel}</span>`}
+            </div>
+          </div>
+          <div style="font-size: 12px; color: var(--text-secondary);">${p.body}</div>
+          <div style="font-size: 12px; font-weight: 700; color: var(--primary-text); margin-top: 5px;">→ Safeguard: ${p.safeguard}</div>
+        `;
+        container.appendChild(box);
+      });
+    }
+
+    // =====================================================================
+    // ZERO-CDN NATIVE SVG VISUALIZATION ENGINE
+    // =====================================================================
+    function renderSvgChart(m) {
+      const container = document.getElementById('svg-chart-container');
+      if (!m.valid) {
+        container.innerHTML = `<div style="padding: 32px; text-align: center; color: var(--text-muted); font-size: 13px;">Enter valid core patient numbers above to render the SVG biomarker comparison plot.</div>`;
+        return;
+      }
+
+      const rows = [
+        {
+          label: 'Hemoglobin (Hb)',
+          unit: 'g/dL',
+          val: m.hb,
+          refMin: m.demo.hbRange[0],
+          refMax: m.demo.hbRange[1],
+          scaleMax: 20.0,
+          status: m.isAnemic ? 'low' : 'ok'
+        },
+        {
+          label: 'MCV (Cell Vol)',
+          unit: 'fL',
+          val: m.mcv,
+          refMin: m.std.mcvRange[0],
+          refMax: m.std.mcvRange[1],
+          scaleMax: 130.0,
+          status: m.isMicrocytic || m.isMacrocytic ? 'warn' : 'ok'
+        },
+        {
+          label: 'RPI (Prod. Index)',
+          unit: 'idx',
+          val: m.rpi,
+          refMin: m.isAnemic ? RPI_HYPO : 1.0,
+          refMax: 3.0,
+          scaleMax: 6.0,
+          status: m.isAnemic && m.rpi < RPI_HYPO ? 'low' : (m.isAnemic && m.rpi >= RPI_REGEN ? 'high' : 'ok')
+        },
+        {
+          label: 'Abs. Retic (ARC)',
+          unit: '×10³/µL',
+          val: m.arc_k_ul,
+          refMin: 25.0,
+          refMax: 100.0,
+          scaleMax: 350.0,
+          status: m.arc_k_ul < 25 ? 'low' : (m.arc_k_ul > 100 ? 'high' : 'ok')
+        }
+      ];
+
+      if (m.rethe !== null) {
+        rows.push({
+          label: 'Ret-He (Retic Hb)',
+          unit: 'pg',
+          val: m.rethe,
+          refMin: 28.0,
+          refMax: 35.0,
+          scaleMax: 45.0,
+          status: m.rethe < 28.0 ? 'low' : 'ok'
+        });
+      }
+      if (m.irf !== null) {
+        rows.push({
+          label: 'IRF (Immature %)',
+          unit: '%',
+          val: m.irf,
+          refMin: 2.0,
+          refMax: 14.0,
+          scaleMax: 50.0,
+          status: m.irf > 14.0 ? 'warn' : 'ok'
+        });
+      }
+
+      const rowHeight = 44;
+      const svgHeight = rows.length * rowHeight + 36;
+      const plotLeft = 140;
+      const plotWidth = 340;
+
+      let svgRows = '';
+      rows.forEach((r, idx) => {
+        const y = 20 + idx * rowHeight;
+        const refX1 = plotLeft + Math.min(1, Math.max(0, r.refMin / r.scaleMax)) * plotWidth;
+        const refX2 = plotLeft + Math.min(1, Math.max(0, r.refMax / r.scaleMax)) * plotWidth;
+        const valX = plotLeft + Math.min(1, Math.max(0.02, r.val / r.scaleMax)) * plotWidth;
+
+        const barColor = r.status === 'low' ? '#e11d48' : (r.status === 'warn' ? '#f59e0b' : (r.status === 'high' ? '#10b981' : '#0284c7'));
+
+        svgRows += `
+          <g transform="translate(0, ${y})">
+            <text x="4" y="16" fill="currentColor" font-size="12" font-weight="700">${r.label}</text>
+            <text x="4" y="30" fill="#64748b" font-size="10" font-family="monospace">Ref: ${r.refMin}–${r.refMax} ${r.unit}</text>
+
+            <!-- Full Track -->
+            <rect x="${plotLeft}" y="8" width="${plotWidth}" height="18" rx="5" fill="rgba(148,163,184,0.18)" />
+
+            <!-- Selected Reference Zone Band -->
+            <rect x="${refX1.toFixed(1)}" y="4" width="${Math.max(4, refX2 - refX1).toFixed(1)}" height="26" rx="4" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-dasharray="2,2" />
+
+            <!-- Patient Value Bar & Marker -->
+            <rect x="${plotLeft}" y="11" width="${Math.max(6, valX - plotLeft).toFixed(1)}" height="12" rx="4" fill="${barColor}" />
+            <circle cx="${valX.toFixed(1)}" cy="17" r="6" fill="${barColor}" stroke="#ffffff" stroke-width="1.5" />
+
+            <!-- Value Readout -->
+            <text x="${plotLeft + plotWidth + 12}" y="21" fill="currentColor" font-family="monospace" font-size="12" font-weight="800">
+              ${r.val.toFixed(1)} ${r.unit}
+            </text>
+          </g>
+        `;
+      });
+
+      container.innerHTML = `
+        <svg viewBox="0 0 600 ${svgHeight}" width="100%" height="${svgHeight}" role="img" aria-label="Patient Biomarkers vs Selected Reference Intervals">
+          <g transform="translate(${plotLeft}, 12)">
+            <rect x="0" y="-8" width="12" height="10" fill="rgba(16,185,129,0.28)" stroke="#10b981" />
+            <text x="16" y="0" fill="#64748b" font-size="10" font-weight="600">Green Shaded Band = Selected Reference / Target Zone (${m.std.shortName})</text>
+          </g>
+          ${svgRows}
+        </svg>
+      `;
+    }
+
+    function renderEmrNote(m, decision) {
+      const isSI = state.unitSystem === 'si';
+      const hbStr = isSI ? `${Math.round(m.hb * 10)} g/L` : `${m.hb.toFixed(1)} g/dL`;
+      const hctStr = isSI ? `${(m.hct / 100).toFixed(2)} L/L` : `${m.hct.toFixed(1)}%`;
+      const rbcStr = m.rbc !== null ? `${m.rbc.toFixed(2)} ${isSI ? 'x10^12/L' : 'x10^6/uL'}` : `~${m.rbcEstimated.toFixed(2)} (est)`;
+      const retheStr = m.rethe !== null ? (isSI ? `${(m.rethe * PG_TO_FMOL).toFixed(2)} fmol (${m.rethe.toFixed(1)} pg)` : `${m.rethe.toFixed(1)} pg`) : 'Not reported';
+      const irfStr = m.irf !== null ? `${m.irf.toFixed(1)}%` : 'Not reported';
+      const mentzerStr = m.mentzer !== null ? `${m.mentzer.toFixed(1)} (Sehgal ${Math.round(m.sehgal)})` : 'N/A';
+      const otherStr = [m.wbc !== null ? `WBC ${m.wbc.toFixed(1)} x10^9/L` : null, m.plt !== null ? `Plt ${m.plt.toFixed(0)} x10^9/L` : null, m.rdw !== null ? `RDW-CV ${m.rdw.toFixed(1)}%` : null].filter(Boolean).join(' | ');
+
+      const chosenSteps = decision.steps.filter(s => state.checkedSteps.has(s.title));
+      const stepsList = (chosenSteps.length > 0 ? chosenSteps : decision.steps)
+        .map(s => `  - [${s.priority}] ${s.title}`)
+        .join('\n');
+
+      const toolLine = `Tool: Reticulocyte & Anemia CDS v${TOOL_VERSION} — decision support only. Reference ranges adapted from WHO 2024 and published literature (${m.std.shortName}).`;
+      const reviewLines = [];
+      const counts = registryCounts();
+      if (registry.status === 'online' && counts.approvedCur > 0) {
+        reviewLines.push(`Clinical review: ${counts.approvedCur} registration-checked clinician approval(s) on this build (fingerprint ${registry.hash}), registry checked ${registry.fetchedAt.toISOString().slice(0, 10)}.`);
+      } else {
+        reviewLines.push(`Clinical review: no clinician sign-off recorded for tool v${TOOL_VERSION}.`);
+      }
+      if (state.reviewerName) {
+        reviewLines.push(`Reviewer entered by user (not independently verified): ${state.reviewerName}${state.reviewerReg ? ' (' + state.reviewerReg + ')' : ''}${state.reviewerInst ? ' - ' + state.reviewerInst : ''}`);
+      }
+
+      const noteLines = [
+        `=== RETICULOCYTE & ANEMIA CLINICAL WORKUP SUMMARY ===`,
+        `Reference Standard: ${m.std.name} | Cohort: ${m.demo.label} (Anemia Cutoff Hb <${m.demo.hbAnemiaCutoff.toFixed(1)} g/dL)`,
+        `Patient Labs: Hb ${hbStr} | Hct ${hctStr} | MCV ${m.mcv.toFixed(1)} fL | Retic ${m.retic.toFixed(1)}% | RBC ${rbcStr} | Ret-He ${retheStr} | IRF ${irfStr}${otherStr ? ' | ' + otherStr : ''}`,
+        `Derived Indices: CRC ${m.crc.toFixed(2)}% (Base Hct ${m.normHctDenom}%) | Maturation ${m.matCont.toFixed(2)}d (continuous) | RPI ${m.rpi.toFixed(2)}${m.isAnemic ? '' : ' (not applicable: no anemia)'} (banded table ${m.rpiBand.toFixed(2)}) | ARC ${m.arc_k_ul.toFixed(1)} x10^3/uL | Mentzer ${mentzerStr}`,
+        m.hasMchcDiscordance ? `ALERT: Implied MCHC is ${m.impliedMchc.toFixed(1)} g/dL (Rule-of-3 discordance — indices unreliable; pattern withheld pending re-run).` : null,
+        m.cytopeniaClass ? `ALERT: ${m.cytopeniaClass} (${m.lowLines.join(', ')}).` : null,
+        `Diagnostic Pattern: ${decision.headline} (${m.anemiaSeverity})`,
+        `Recommended Workup / Next Steps:`,
+        stepsList,
+        toolLine,
+        ...reviewLines
+      ].filter(Boolean);
+
+      document.getElementById('emr-note-output').value = noteLines.join('\n');
+    }
+
+    function copyEmrNote() {
+      const box = document.getElementById('emr-note-output');
+      box.select();
+      box.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+      } catch (e) {
+        if (navigator.clipboard) navigator.clipboard.writeText(box.value);
+      }
+      const lbl = document.getElementById('copy-note-label');
+      lbl.textContent = 'Copied';
+      setTimeout(() => { lbl.textContent = 'Copy note'; }, 2000);
+    }
+
+    // =====================================================================
+    // GOVERNANCE & THEME CONTROLS
+    // =====================================================================
+    function toggleGovernanceModal() {
+      document.getElementById('governance-drawer').classList.toggle('hidden');
+    }
+
+    function updateGovernanceStatus() {
+      state.reviewerName = document.getElementById('gov-reviewer').value.trim();
+      state.reviewerReg = document.getElementById('gov-reg').value.trim();
+      state.reviewerInst = document.getElementById('gov-inst').value.trim();
+      refreshGovernanceText();
+      evaluateAndRender();
+    }
+
+    function refreshGovernanceText() {
+      const c = registryCounts();
+      const headerInd = document.getElementById('gov-header-indicator');
+      const footerLine = document.getElementById('footer-governance-line');
+      let header;
+      if (registry.status === 'online') header = `Clinical sign-offs: ${c.approvedCur} on this build • Registry online, signature verified`;
+      else if (registry.status === 'loading') header = 'Clinical review: checking registry…';
+      else if (registry.status === 'offline') header = 'Clinical review: registry offline';
+      else if (registry.status === 'unreachable') header = 'Clinical review: registry unreachable';
+      else if (registry.status === 'bad_signature') header = 'Clinical review: registry signature INVALID';
+      else if (registry.status === 'stale') header = 'Clinical review: registry expired';
+      else if (registry.status === 'unsigned') header = 'Clinical review: no signing key set';
+      else header = 'Clinical review: none recorded';
+      headerInd.textContent = header;
+
+      const reviewText = (registry.status === 'online' && c.approvedCur > 0)
+        ? `${c.approvedCur} registration-checked clinician approval(s) on this build`
+        : 'no clinician sign-off recorded for this build';
+      let line = `Clinical Engineering Architecture: Koushik Das • Build v${TOOL_VERSION} • Decision support only • ${reviewText}`;
+      if (state.reviewerName) {
+        line += ` • Reviewer entered by user (not independently verified): ${state.reviewerName}${state.reviewerReg ? ' (' + state.reviewerReg + ')' : ''}${state.reviewerInst ? ' - ' + state.reviewerInst : ''}`;
+      }
+      footerLine.textContent = line;
+    }
+
+    // =====================================================================
+    // CLINICAL REVIEW REGISTRY
+    // Read-only GET of a public JSON file. No patient data is ever sent.
+    // Counts come only from registry entries marked registration_checked.
+    // Nothing is counted from text typed into this page.
+    // =====================================================================
+    const TOOL_VERSION = '0.1.0';
+    const REGISTRY_GOAL = 1000;
+    const REVIEWER_PAGE_SIZE = 25;
+    const registry = { status: 'not_configured', keyId: null, revokedCount: 0, reviews: [], fetchedAt: null, hash: null, hashFull: null, page: 0, query: '' };
+
+    function registryConfig() {
+      const c = window.REGISTRY_CONFIG || {};
+      const str = k => (typeof c[k] === 'string' ? c[k].trim() : '');
+      return {
+        url: str('url'), submitUrl: str('submitUrl'), verifyUrl: str('verifyUrl'), resendUrl: str('resendUrl'),
+        turnstileSiteKey: str('turnstileSiteKey'), submitEmail: str('submitEmail'),
+        publicKeyJwk: (c.publicKeyJwk && typeof c.publicKeyJwk === 'object') ? c.publicKeyJwk : null
+      };
+    }
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64); const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    // Returns the parsed registry payload only if the ECDSA P-256 signature is valid for the pinned key.
+    async function verifySignedRegistry(envelope, jwk) {
+      if (!envelope || typeof envelope.payload !== 'string' || typeof envelope.signature !== 'string') return { ok: false, reason: 'bad_signature' };
+      let key;
+      try {
+        key = await crypto.subtle.importKey('jwk', { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y, ext: true },
+          { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+        const valid = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, b64ToBytes(envelope.signature), new TextEncoder().encode(envelope.payload));
+        if (!valid) return { ok: false, reason: 'bad_signature' };
+      } catch (e) { return { ok: false, reason: 'bad_signature' }; }
+      let data;
+      try { data = JSON.parse(envelope.payload); } catch (e) { return { ok: false, reason: 'bad_signature' }; }
+      if (data.schema !== 'reticulocyte-cds-registry/2') return { ok: false, reason: 'bad_signature' };
+      if (!data.validUntil || Date.now() > new Date(data.validUntil).getTime()) return { ok: false, reason: 'stale', data };
+      const fp = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${jwk.x}.${jwk.y}`));
+      const keyId = Array.from(new Uint8Array(fp)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 12);
+      return { ok: true, data, keyId };
+    }
+
+    async function computeBuildFingerprint() {
+      try {
+        const el = document.getElementById('app-script');
+        if (!el || !window.crypto || !crypto.subtle) return null;
+        const text = el.textContent.replace(/\r\n/g, '\n');
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function cleanStr(v, max) {
+      return (typeof v === 'string' ? v : '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max || 160);
+    }
+
+    function sanitizeReviews(raw) {
+      if (!raw || !Array.isArray(raw.reviews)) return [];
+      const seen = new Set();
+      const out = [];
+      raw.reviews.forEach(r => {
+        if (!r || typeof r !== 'object') return;
+        const rec = {
+          name: cleanStr(r.name, 120),
+          degree: cleanStr(r.degree, 120),
+          council: cleanStr(r.council, 80),
+          regNo: cleanStr(r.regNo, 60),
+          institution: cleanStr(r.institution, 160),
+          country: cleanStr(r.country, 60),
+          date: cleanStr(r.date, 10),
+          verdict: ['approve', 'approve_with_comments', 'not_approved'].includes(r.verdict) ? r.verdict : 'unknown',
+          status: r.status === 'registration_checked' ? 'registration_checked' : 'unverified',
+          rulesetHash: cleanStr(r.rulesetHash, 64).toLowerCase()
+        };
+        if (!rec.name || !rec.council || !rec.regNo) return;
+        const key = `${rec.council}|${rec.regNo}|${rec.rulesetHash}`.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push(rec);
+      });
+      return out;
+    }
+
+    function registryCounts() {
+      const checked = registry.reviews.filter(r => r.status === 'registration_checked');
+      const onBuild = r => Boolean(registry.hashFull) && r.rulesetHash === registry.hashFull;
+      const cur = checked.filter(onBuild);
+      const idKey = r => `${r.council}|${r.regNo}`.toLowerCase();
+      const curIds = new Set(cur.map(idKey));
+      const earlierIds = new Set(checked.filter(r => !onBuild(r)).map(idKey).filter(k => !curIds.has(k)));
+      return {
+        approvedCur: cur.filter(r => r.verdict === 'approve' || r.verdict === 'approve_with_comments').length,
+        objCur: cur.filter(r => r.verdict === 'not_approved').length,
+        earlier: earlierIds.size,
+        checkedTotal: checked.length
+      };
+    }
+
+    async function loadRegistry() {
+      registry.hashFull = await computeBuildFingerprint();
+      registry.hash = registry.hashFull ? registry.hashFull.slice(0, 12) : null;
+      const cfg = registryConfig();
+      registry.reviews = [];
+      registry.keyId = null;
+      if (!cfg.url) {
+        registry.status = 'not_configured';
+      } else if (!cfg.publicKeyJwk) {
+        registry.status = 'unsigned';
+      } else if (!navigator.onLine) {
+        registry.status = 'offline';
+      } else {
+        registry.status = 'loading';
+        renderRegistry();
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 8000);
+          const resp = await fetch(cfg.url, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const envelope = await resp.json();
+          const res = await verifySignedRegistry(envelope, cfg.publicKeyJwk);
+          if (!res.ok) {
+            registry.status = res.reason;        // bad_signature or stale: nothing is counted
+          } else {
+            registry.reviews = sanitizeReviews(res.data);
+            registry.revokedCount = Number(res.data.revokedCount) || 0;
+            registry.keyId = res.keyId;
+            registry.fetchedAt = new Date();
+            registry.status = 'online';
+          }
+        } catch (e) {
+          registry.status = 'unreachable';
+        }
+      }
+      renderRegistry();
+      evaluateAndRender();
+    }
+
+    function renderRegistry() {
+      const c = registryCounts();
+      const badge = document.getElementById('registry-status-badge');
+      const detail = document.getElementById('registry-status-detail');
+      const statusMap = {
+        not_configured: ['badge badge-amber', 'Registry: not configured', 'No registry URL is set in this build, so no sign-offs can be shown. Reviews appear here only after they are published to the registry.'],
+        loading:        ['badge badge-sky',   'Registry: connecting…', 'Fetching the published sign-off list.'],
+        online:         ['badge badge-emerald', 'Registry: online • signature verified', `Signature verified (key ${registry.keyId}). Last checked ${registry.fetchedAt ? registry.fetchedAt.toLocaleString() : ''}. ${c.checkedTotal} registration-checked entr${c.checkedTotal === 1 ? 'y' : 'ies'}; ${registry.revokedCount || 0} revoked.`],
+        unsigned:       ['badge badge-amber', 'Registry: no public key set', 'This build has no signing key configured, so registry data cannot be trusted and nothing is counted.'],
+        bad_signature:  ['badge badge-rose',  'Registry signature INVALID', 'The registry did not pass its signature check, so nothing is counted. It may have been altered or the key may not match.'],
+        stale:          ['badge badge-amber', 'Registry expired', 'The signed registry is past its validity date, so nothing is counted until a fresh signed copy is published.'],
+        offline:        ['badge badge-amber', 'Registry: offline', 'No connection, so sign-off counts cannot be refreshed. The calculator itself still works.'],
+        unreachable:    ['badge badge-rose',  'Registry: unreachable', 'The registry could not be loaded, so no sign-off count is shown. The calculator itself still works.']
+      };
+      const st = statusMap[registry.status] || statusMap.not_configured;
+      badge.className = st[0];
+      badge.textContent = st[1];
+      detail.textContent = st[2] + (registry.hashFull ? '' : ' Build fingerprint is unavailable in this browser context, so sign-offs cannot be matched to this build.');
+
+      document.getElementById('stat-current').textContent = c.approvedCur.toLocaleString();
+      document.getElementById('stat-earlier').textContent = c.earlier.toLocaleString();
+      document.getElementById('stat-objections').textContent = c.objCur.toLocaleString();
+      const pct = Math.min(100, Math.round((c.approvedCur / REGISTRY_GOAL) * 100));
+      document.getElementById('stat-goal').textContent = `${pct}%`;
+      document.getElementById('stat-goal-bar').style.width = `${pct}%`;
+      document.getElementById('ruleset-hash-short').textContent = registry.hashFull || 'unavailable in this browser context';
+
+      renderReviewerTable();
+      refreshGovernanceText();
+    }
+
+    function filteredReviewers() {
+      const q = registry.query.toLowerCase();
+      return registry.reviews
+        .filter(r => r.status === 'registration_checked')
+        .filter(r => !q || `${r.name} ${r.council} ${r.regNo} ${r.institution} ${r.country}`.toLowerCase().includes(q))
+        .sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function renderReviewerTable() {
+      const body = document.getElementById('reviewer-table-body');
+      const rows = filteredReviewers();
+      const pages = Math.max(1, Math.ceil(rows.length / REVIEWER_PAGE_SIZE));
+      registry.page = Math.min(Math.max(0, registry.page), pages - 1);
+      body.textContent = '';
+      const verdictLabel = { approve: 'Approve', approve_with_comments: 'Approve with comments', not_approved: 'Do not approve', unknown: '—' };
+      if (rows.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 7;
+        td.textContent = registry.status === 'online' ? 'No registration-checked reviewers match.' : 'No registry data loaded.';
+        tr.appendChild(td);
+        body.appendChild(tr);
+      }
+      rows.slice(registry.page * REVIEWER_PAGE_SIZE, (registry.page + 1) * REVIEWER_PAGE_SIZE).forEach(r => {
+        const tr = document.createElement('tr');
+        const onBuild = registry.hashFull && r.rulesetHash === registry.hashFull;
+        [
+          r.degree ? `${r.name}, ${r.degree}` : r.name,
+          `${r.council} ${r.regNo}`,
+          r.institution || '—',
+          r.country || '—',
+          r.date || '—',
+          verdictLabel[r.verdict],
+          onBuild ? 'This build' : 'Earlier build'
+        ].forEach(text => {
+          const td = document.createElement('td');
+          td.textContent = text;
+          tr.appendChild(td);
+        });
+        body.appendChild(tr);
+      });
+      document.getElementById('reviewer-list-count').textContent = `(${rows.length.toLocaleString()})`;
+      document.getElementById('reviewer-page-label').textContent = `Page ${registry.page + 1} of ${pages}`;
+    }
+
+    function onReviewerSearch() {
+      registry.query = document.getElementById('reviewer-search').value.trim();
+      registry.page = 0;
+      renderReviewerTable();
+    }
+
+    function reviewerPage(delta) {
+      registry.page += delta;
+      renderReviewerTable();
+    }
+
+    function generateSignoffRecord() {
+      const g = id => document.getElementById(id);
+      const msg = g('sub-msg');
+      const mail = g('sub-mailto');
+      mail.classList.add('hidden');
+      const required = ['sub-name', 'sub-council', 'sub-reg', 'sub-inst', 'sub-country'];
+      if (required.some(id => !g(id).value.trim()) || !g('sub-verdict').value || !g('sub-confirm').checked) {
+        msg.textContent = 'Please complete name, licensing body, registration number, institution, country, verdict, and tick the confirmation box.';
+        return;
+      }
+      if (!registry.hashFull) {
+        msg.textContent = 'The build fingerprint is unavailable in this browser context. Open the file in a current browser and try again.';
+        return;
+      }
+      const record = {
+        schema: 'reticulocyte-cds-signoff/1',
+        toolVersion: TOOL_VERSION,
+        rulesetHash: registry.hashFull,
+        submittedAt: new Date().toISOString(),
+        reviewer: {
+          name: g('sub-name').value.trim(),
+          degree: g('sub-degree').value.trim(),
+          council: g('sub-council').value.trim(),
+          regNo: g('sub-reg').value.trim(),
+          institution: g('sub-inst').value.trim(),
+          country: g('sub-country').value.trim(),
+          email: g('sub-email').value.trim()
+        },
+        verdict: g('sub-verdict').value,
+        comments: g('sub-comments').value.trim(),
+        attestation: 'I reviewed the reference ranges, thresholds and logic of this build, and the details above are accurate.'
+      };
+      const json = JSON.stringify(record, null, 2);
+      g('sub-output').value = json;
+      msg.textContent = 'Record prepared. It is not a published sign-off until the maintainer checks your registration and adds it to the registry.';
+      const to = registryConfig().submitEmail;
+      if (to) {
+        mail.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent('Sign-off record: Reticulocyte & Anemia CDS v' + TOOL_VERSION)}&body=${encodeURIComponent(json)}`;
+        mail.classList.remove('hidden');
+      }
+    }
+
+    // ---- Live submission to the Worker API (only when submitUrl is configured) ----
+    let turnstileToken = '';
+    let turnstileLoaded = false;
+    let pendingSubmissionId = '';
+
+    function setupSubmitUi() {
+      const cfg = registryConfig();
+      const live = Boolean(cfg.submitUrl);
+      document.getElementById('btn-submit-review').classList.toggle('hidden', !live);
+      document.getElementById('btn-prepare-record').classList.toggle('hidden', live);
+      document.getElementById('sub-consent-wrap').classList.toggle('hidden', !live);
+      document.getElementById('sub-mailto').classList.add('hidden');
+      if (live && cfg.turnstileSiteKey && !turnstileLoaded) {
+        turnstileLoaded = true;
+        window.onTurnstileReady = () => {
+          window.turnstile.render('#ts-box', { sitekey: cfg.turnstileSiteKey, callback: t => { turnstileToken = t; }, 'expired-callback': () => { turnstileToken = ''; } });
+        };
+        const sc = document.createElement('script');
+        sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileReady';
+        sc.async = true;
+        document.head.appendChild(sc);
+      }
+    }
+
+    async function postJson(url, body) {
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'omit', referrerPolicy: 'no-referrer' });
+      let j = {};
+      try { j = await r.json(); } catch (e) { /* keep empty */ }
+      if (!r.ok || j.ok === false) throw new Error(j.error || `Request failed (${r.status})`);
+      return j;
+    }
+
+    async function submitReview() {
+      const g = id => document.getElementById(id);
+      const msg = g('sub-msg');
+      const cfg = registryConfig();
+      const required = ['sub-name', 'sub-council', 'sub-reg', 'sub-inst', 'sub-country', 'sub-email'];
+      if (required.some(id => !g(id).value.trim()) || !g('sub-verdict').value || !g('sub-confirm').checked || !g('sub-consent').checked) {
+        msg.textContent = 'Please complete every required field (including email), choose a verdict, and tick both boxes.';
+        return;
+      }
+      if (!registry.hashFull) { msg.textContent = 'The build fingerprint is unavailable in this browser context.'; return; }
+      if (cfg.turnstileSiteKey && !turnstileToken) { msg.textContent = 'Please complete the bot check first.'; return; }
+      msg.textContent = 'Submitting…';
+      try {
+        const j = await postJson(cfg.submitUrl, {
+          name: g('sub-name').value, degree: g('sub-degree').value, council: g('sub-council').value, regNo: g('sub-reg').value,
+          institution: g('sub-inst').value, country: g('sub-country').value, email: g('sub-email').value,
+          verdict: g('sub-verdict').value, comments: g('sub-comments').value, consent: true,
+          rulesetHash: registry.hashFull, toolVersion: TOOL_VERSION, turnstileToken
+        });
+        pendingSubmissionId = j.id;
+        g('sub-otp-wrap').classList.remove('hidden');
+        msg.textContent = 'We emailed a 6-digit code. Enter it to confirm your email address.';
+        if (window.turnstile) { try { window.turnstile.reset(); } catch (e) { /* ignore */ } }
+        turnstileToken = '';
+      } catch (e) { msg.textContent = e.message; }
+    }
+
+    async function confirmEmailCode() {
+      const msg = document.getElementById('sub-msg');
+      try {
+        await postJson(registryConfig().verifyUrl, { id: pendingSubmissionId, code: document.getElementById('sub-otp').value.trim() });
+        document.getElementById('sub-otp-wrap').classList.add('hidden');
+        msg.textContent = 'Email confirmed. Your review is now waiting for the maintainer to check your registration. It is not public until approved.';
+      } catch (e) { msg.textContent = e.message; }
+    }
+
+    async function resendEmailCode() {
+      const msg = document.getElementById('sub-msg');
+      const cfg = registryConfig();
+      if (cfg.turnstileSiteKey && !turnstileToken) { msg.textContent = 'Complete the bot check to resend the code.'; return; }
+      try {
+        await postJson(cfg.resendUrl, { id: pendingSubmissionId, turnstileToken });
+        msg.textContent = 'A new code was sent.';
+        if (window.turnstile) { try { window.turnstile.reset(); } catch (e) { /* ignore */ } }
+        turnstileToken = '';
+      } catch (e) { msg.textContent = e.message; }
+    }
+
+    function copySignoffRecord() {
+      const box = document.getElementById('sub-output');
+      if (!box.value) return;
+      box.select();
+      try { document.execCommand('copy'); } catch (e) { if (navigator.clipboard) navigator.clipboard.writeText(box.value); }
+      document.getElementById('sub-msg').textContent = 'Copied.';
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      evaluateAndRender();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.classList.add('dark');
+      }
+      document.getElementById('select-region').value = state.region;
+      setupSubmitUi();
+      updateConnectionBadge();
+      loadPreset('ida');
+      refreshGovernanceText();
+      loadRegistry();
+    });
+  </script>
+
+  <!-- Display-only registry transparency (excluded from the build fingerprint: it changes no calculation). -->
+  <script id="registry-transparency-script">
+    (function () {
+      var lastData = null;
+      var origVerify = window.verifySignedRegistry;
+      window.verifySignedRegistry = async function (envelope, jwk) {
+        var r = await origVerify(envelope, jwk);
+        lastData = r && r.ok ? r.data : null;
+        return r;
+      };
+      var origRender = window.renderRegistry;
+      window.renderRegistry = function () { origRender(); renderTransparency(); };
+      var REASON = { registration_not_found: 'registration not found', identity_not_confirmed: 'identity not confirmed',
+        not_a_registered_physician: 'not a registered physician', duplicate: 'duplicate', spam_or_abuse: 'spam or abuse',
+        impersonation_reported: 'impersonation reported', withdrawn_by_reviewer: 'withdrawn by reviewer', other: 'other', unspecified: 'unspecified' };
+      var METHOD = { independent_email: 'independent email', published_institutional_email: 'published institutional email', phone_callback: 'phone call-back', legacy: 'legacy (not re-checked)' };
+      function sum(list) { return list.reduce(function (a, x) { return a + (x.count || 0); }, 0); }
+      function byReason(list) {
+        var m = {}; list.forEach(function (x) { m[x.reason] = (m[x.reason] || 0) + x.count; });
+        return Object.keys(m).map(function (k) { return (REASON[k] || k) + ' ×' + m[k]; }).join(', ');
+      }
+      function renderTransparency() {
+        var box = document.getElementById('registry-transparency');
+        if (!box) return;
+        box.textContent = '';
+        if (typeof registry === 'undefined' || registry.status !== 'online' || !lastData) return;
+        var fp = registry.hashFull;
+        var t = lastData.transparency || { rejected: [], pendingReview: [] };
+        var onBuild = function (x) { return fp && x.rulesetHash === fp; };
+        var rej = (t.rejected || []).filter(onBuild);
+        var rejObj = rej.filter(function (x) { return x.verdict === 'not_approved'; });
+        var rejApp = rej.filter(function (x) { return x.verdict !== 'not_approved'; });
+        var pend = sum((t.pendingReview || []).filter(onBuild));
+        var revs = (lastData.reviews || []).filter(onBuild);
+        var methods = {}; revs.forEach(function (r) { var k = r.verification || 'legacy'; methods[k] = (methods[k] || 0) + 1; });
+        var lines = [];
+        lines.push('Not published on this build: ' + sum(rej) + ' rejected submission' + (sum(rej) === 1 ? '' : 's') +
+          (rej.length ? ' — objections ' + sum(rejObj) + (rejObj.length ? ' (' + byReason(rejObj) + ')' : '') +
+          ', approvals ' + sum(rejApp) + (rejApp.length ? ' (' + byReason(rejApp) + ')' : '') : '') + '. Awaiting review: ' + pend + '.');
+        if (revs.length) lines.push('Identity checks of published reviewers: ' + Object.keys(methods).map(function (k) { return (METHOD[k] || k) + ' ' + methods[k]; }).join(', ') + '.');
+        if (lastData.auditHead) lines.push('Audit log head #' + lastData.auditHead.id + ' · ' + String(lastData.auditHead.hash).slice(0, 12) + '…, anchored daily in GitHub.');
+        lines.forEach(function (l, i) { if (i) box.appendChild(document.createElement('br')); box.appendChild(document.createTextNode(l)); });
+        var url = (window.REGISTRY_CONFIG || {}).anchorsUrl;
+        if (url && /^https:\/\//.test(url)) {
+          box.appendChild(document.createTextNode(' '));
+          var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'cite-link'; a.textContent = 'View anchors';
+          box.appendChild(a);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
