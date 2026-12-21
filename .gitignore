@@ -1,0 +1,10 @@
+node_modules
+.wrangler
+.dev.vars
+*.key
+# Feedback exports are DAS Holding data: never commit them
+retic-feedback-*.jsonl
+retic-feedback-*.csv
+*.dataset.csv
+# PDF and OCR readers: copied from node_modules by the build, not committed
+dist/vendor/
