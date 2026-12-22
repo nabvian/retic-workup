@@ -12,7 +12,7 @@ const { JSDOM, VirtualConsole } = require('jsdom');
   const idx = fs.readFileSync(path.join(__dirname, '../dist/index.html'), 'utf8');
   const i0 = idx.indexOf('<script id="engine-script">'), j0 = idx.indexOf('</script>', i0);
   const fpOf = () => crypto.createHash('sha256').update(idx.slice(i0 + 27, j0).replace(/\r\n/g, '\n')).digest('hex');
-  html = html.replace('publicKeyJwk: null', 'publicKeyJwk: ' + JSON.stringify(PUB)).replace("anchorsUrl: ''", "anchorsUrl: 'https://github.com/x/y/commits/main/anchors'");
+  html = html.replace(/publicKeyJwk: (null|\{[^}]*\})/, () => 'publicKeyJwk: ' + JSON.stringify(PUB)).replace(/anchorsUrl: '[^']*'/, "anchorsUrl: 'https://github.com/x/y/commits/main/anchors'");
   ok('sign-off page build hash = calculator engine fingerprint', fpOf() === HASH && html.includes(HASH), HASH.slice(0, 12));
   const payload = JSON.stringify({ schema: 'reticulocyte-cds-registry/2', seq: 7, updatedAt: new Date().toISOString(), validUntil: new Date(Date.now() + 6 * 864e5).toISOString(),
     keyId: 'x', revokedCount: 1, auditHead: { id: 42, hash: 'ab'.repeat(32), ts: new Date().toISOString() },
@@ -32,6 +32,14 @@ const { JSDOM, VirtualConsole } = require('jsdom');
   const tr = t('registry-transparency');
   ok('transparency: rejected counts for this build only (3, not 8)', tr.includes('3 rejected submissions') && tr.includes('objections 1 (registration not found ×1)') && tr.includes('approvals 2 (duplicate ×2)'), tr.slice(0, 160));
   ok('transparency: pending, identity methods, audit head, anchors link', tr.includes('Awaiting review: 3') && tr.includes('independent email 1') && tr.includes('phone call-back 1') && tr.includes('#42') && !!d.querySelector('#registry-transparency a[href^="https://github.com"]'));
+  // The form only goes live when SUBMISSIONS_OPEN is true; otherwise the page says so and points to the calculator's feedback box
+  const formState = src => { const w = new JSDOM(src, { runScripts: 'dangerously', url: 'https://yourname.github.io/', virtualConsole: vc,
+    beforeParse(x) { Object.defineProperty(x, 'crypto', { value: webcrypto }); x.TextEncoder = TextEncoder; x.fetch = async () => ({ ok: true, status: 200, json: async () => ({ payload, signature: sig }) }); } });
+    return new Promise(r => setTimeout(() => { const h = id => w.window.document.getElementById(id).classList.contains('hidden'); r({ submitHidden: h('btn-submit-review'), noteHidden: h('sub-closed-note'), submitUrl: w.window.REGISTRY_CONFIG.submitUrl }); }, 600)); };
+  const setOpen = v => html.replace(/SUBMISSIONS_OPEN = (true|false)/, 'SUBMISSIONS_OPEN = ' + v);
+  const closed = await formState(setOpen(false)), open = await formState(setOpen(true));
+  ok('sign-off closed: no submit button, note shown', closed.submitHidden && !closed.noteHidden && closed.submitUrl === '');
+  ok('sign-off open: submit button shown, note hidden', !open.submitHidden && open.noteHidden && open.submitUrl.endsWith('/api/submit'));
   const bad = new JSDOM(html, { runScripts: 'dangerously', url: 'https://yourname.github.io/', pretendToBeVisual: true,
     beforeParse(w) { Object.defineProperty(w, 'crypto', { value: webcrypto }); w.TextEncoder = TextEncoder;
       w.fetch = async () => ({ ok: true, status: 200, json: async () => ({ payload: payload.replace('"count":2', '"count":0'), signature: sig }) }); } });
