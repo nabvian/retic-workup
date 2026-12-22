@@ -37,6 +37,7 @@ jobs:
           git config user.name "audit-anchor[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ "${HAS_BRANCH:-0}" = "1" ]; then
+            rm -f anchors/audit-anchors.jsonl   # untracked copy (saved above); git refuses to switch branches over it
             git checkout -B audit-anchors FETCH_HEAD
           else
             git checkout --orphan audit-anchors

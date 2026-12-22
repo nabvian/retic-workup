@@ -201,8 +201,8 @@ function releaseCheck(mutate) {
   for (const sub of ['dist', 'scripts', 'anchors', 'server']) fs.mkdirSync(path.join(d, sub));
   for (const f of ['lib.mjs', 'check-release.mjs']) fs.copyFileSync(path.join(ROOT, 'scripts', f), path.join(d, 'scripts', f));
   let page = html;
-  let signoff = signoffHtml.replace('publicKeyJwk: null', 'publicKeyJwk: ' + JSON.stringify(PUB));
-  let toml = fs.readFileSync('wrangler.toml', 'utf8').replace('CURRENT_BUILD_HASH = ""', `CURRENT_BUILD_HASH = "${HASH}"`).replace('PUBLIC_KEY_JWK = ""', `PUBLIC_KEY_JWK = '${JSON.stringify(PUB)}'`);
+  let signoff = signoffHtml.replace(/publicKeyJwk: (null|\{[^}]*\})/, () => 'publicKeyJwk: ' + JSON.stringify(PUB));
+  let toml = fs.readFileSync('wrangler.toml', 'utf8').replace('CURRENT_BUILD_HASH = ""', `CURRENT_BUILD_HASH = "${HASH}"`).replace(/^PUBLIC_KEY_JWK = (""|'[^']*')/m, () => `PUBLIC_KEY_JWK = '${JSON.stringify(PUB)}'`);
   const files = { page, signoff, toml, buildHash: HASH + '\n', pinned: JSON.stringify(PUB), extra: null };
   mutate(files);
   fs.writeFileSync(path.join(d, 'dist/index.html'), files.page);

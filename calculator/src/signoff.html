@@ -29,14 +29,15 @@
 
   <script id="registry-config">
     (function () {
-      var API_BASE = '';
+      var API_BASE = 'https://retic-workup.nabvian.workers.dev';
+      var SUBMISSIONS_OPEN = false;   // set to true only when the signing key, email sending and admin login all work
       window.REGISTRY_CONFIG = {
         url: API_BASE + '/api/registry',
-        submitUrl: API_BASE + '/api/submit',
+        submitUrl: SUBMISSIONS_OPEN ? API_BASE + '/api/submit' : '',
         verifyUrl: API_BASE + '/api/verify-email',
         resendUrl: API_BASE + '/api/resend-code',
         publicKeyJwk: null,
-        turnstileSiteKey: '',
+        turnstileSiteKey: '0x4AAAAAAG6GIYS1hX9Wmu7H',   // same public site key as the calculator page
         submitEmail: '',
         anchorsUrl: ''   // optional: https://github.com/YOURNAME/YOURREPO/commits/main/anchors (shown to readers)
       };
@@ -89,10 +90,13 @@
         </div>
       </details>
 
+      <p style="margin:0 0 12px"><strong>Want to test it or tell us what you think?</strong> <a class="cite-link" href="index.html">Open the calculator</a>, check a result, then press <strong>Agree</strong> or <strong>Disagree</strong> below it. It is free and needs no account. Do not enter patient names or IDs.</p>
+
       <details class="panel">
         <summary>I am a physician — submit a review of this build</summary>
         <div class="panel-body">
           <p class="small muted" style="margin:0 0 12px">This creates a sign-off record tied to this build’s fingerprint. Before it is published, the maintainer checks your registration with the issuing council <strong>and</strong> confirms it was you through a separate channel: an email to the address listed by your hospital or university, or a call to a published number. Do not enter any patient information.</p>
+          <p id="sub-closed-note" class="small" style="margin:0 0 12px"><strong>Online sign-off is not open yet.</strong> You can prepare a record below and keep a copy, but it is not sent anywhere. To send a review today, use the Agree / Disagree box in the <a class="cite-link" href="index.html">calculator</a>.</p>
           <div class="input-grid-3">
             <div class="control-field"><label for="sub-name" class="lab-label">Full name</label><input id="sub-name" type="text" class="select-input" autocomplete="off" /></div>
             <div class="control-field"><label for="sub-degree" class="lab-label">Qualifications / specialty</label><input id="sub-degree" type="text" class="select-input" placeholder="e.g., MD, DM (Clinical Hematology)" autocomplete="off" /></div>
@@ -405,6 +409,7 @@
       document.getElementById('btn-submit-review').classList.toggle('hidden', !live);
       document.getElementById('btn-prepare-record').classList.toggle('hidden', live);
       document.getElementById('sub-consent-wrap').classList.toggle('hidden', !live);
+      document.getElementById('sub-closed-note').classList.toggle('hidden', live);
       document.getElementById('sub-mailto').classList.add('hidden');
       if (live && cfg.turnstileSiteKey && !turnstileLoaded) {
         turnstileLoaded = true;
